@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Retailers - WGP-HOME{% endblock %}
+{% block page_title %}Manage Retailers{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Manage Retailers</h2>
+                <p class="text-sm text-gray-600 mt-1">Add and manage retailer information</p>
+            </div>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Add Retailer Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-store mr-2 text-green-600"></i>Add New Retailer
+        </h3>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% if form %}
+            <!-- Retailer Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.retailer_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.retailer_name.label }} <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.retailer_name }}
+                    {% if form.retailer_name.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.retailer_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.owner_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.owner_name.label }} <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.owner_name }}
+                    {% if form.owner_name.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.owner_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.phone_number.label }}
+                    </label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.phone_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                    <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Address Information -->
+            <div class="border-t border-gray-200 pt-4">
+                <h4 class="text-md font-semibold text-gray-800 mb-3">Address Information</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.house_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.house_number.label }}
+                        </label>
+                        {{ form.house_number }}
+                        {% if form.house_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.house_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.street.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.street.label }}
+                        </label>
+                        {{ form.street }}
+                        {% if form.street.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.street.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.barangay.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.barangay.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.barangay }}
+                        {% if form.barangay.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.barangay.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.city_municipality.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.city_municipality.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.city_municipality }}
+                        {% if form.city_municipality.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.city_municipality.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.province.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.province.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.province }}
+                        {% if form.province.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.province.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.region.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.region.label }}
+                        </label>
+                        {{ form.region }}
+                        {% if form.region.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.region.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Information -->
+            <div class="border-t border-gray-200 pt-4">
+                <h4 class="text-md font-semibold text-gray-800 mb-3">Business Information</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.business_permit_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.business_permit_number.label }}
+                        </label>
+                        {{ form.business_permit_number }}
+                        {% if form.business_permit_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.business_permit_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.tin_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.tin_number.label }}
+                        </label>
+                        {{ form.tin_number }}
+                        {% if form.tin_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.tin_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.is_active.id_for_label }}" class="flex items-center space-x-2 cursor-pointer">
+                            {{ form.is_active }}
+                            <span class="text-sm font-medium text-gray-700">{{ form.is_active.label }}</span>
+                        </label>
+                        {% if form.is_active.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.is_active.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+                <button type="reset" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-redo mr-2"></i>Reset
+                </button>
+                <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-save mr-2"></i>Add Retailer
+                </button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Search -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="get" class="space-y-4">
+            <div class="flex items-center space-x-3">
+                <div class="flex-1">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        value="{{ search_query }}"
+                        placeholder="Search by retailer name, owner, barangay, or business permit..."
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+                <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+                {% if search_query %}
+                <a href="{% url 'accounts:manage_retailers' %}" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-times mr-2"></i>Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Retailers Table -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        {% if retailers %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Retailer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Business Info</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for retailer in retailers %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ retailer.retailer_name }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ retailer.owner_name }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900">{{ retailer.barangay }}</div>
+                            <div class="text-xs text-gray-500">{{ retailer.city_municipality }}, {{ retailer.province }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if retailer.phone_number %}
+                            <div class="text-sm text-gray-900"><i class="fas fa-phone mr-1"></i>{{ retailer.phone_number }}</div>
+                            {% endif %}
+                            {% if retailer.email %}
+                            <div class="text-sm text-gray-500"><i class="fas fa-envelope mr-1"></i>{{ retailer.email }}</div>
+                            {% endif %}
+                            {% if not retailer.phone_number and not retailer.email %}
+                            <span class="text-sm text-gray-400">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if retailer.business_permit_number %}
+                            <div class="text-sm text-gray-900">Permit: {{ retailer.business_permit_number }}</div>
+                            {% endif %}
+                            {% if retailer.tin_number %}
+                            <div class="text-sm text-gray-500">TIN: {{ retailer.tin_number }}</div>
+                            {% endif %}
+                            {% if not retailer.business_permit_number and not retailer.tin_number %}
+                            <span class="text-sm text-gray-400">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if retailer.is_active %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ retailer.created_at|date:"M d, Y" }}</div>
+                            {% if retailer.created_by %}
+                            <div class="text-xs text-gray-500">by {{ retailer.created_by.username }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex items-center space-x-2">
+                                <a href="{% url 'retail:view_retailer' retailer.id %}" class="text-blue-600 hover:text-blue-900" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'retail:edit_retailer' retailer.id %}" class="text-green-600 hover:text-green-900" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if retailers.has_other_pages %}
+        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing page {{ retailers.number }} of {{ retailers.paginator.num_pages }}
+                    (Total: {{ retailers.paginator.count }} retailers)
+                </div>
+                <div class="flex space-x-2">
+                    {% if retailers.has_previous %}
+                    <a href="?page={{ retailers.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Previous
+                    </a>
+                    {% endif %}
+                    
+                    {% if retailers.has_next %}
+                    <a href="?page={{ retailers.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Next
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-12 text-center">
+            <i class="fas fa-store text-gray-400 text-5xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">No Retailers Found</h3>
+            <p class="text-sm text-gray-600 mb-4">
+                {% if search_query %}
+                Try adjusting your search criteria.
+                {% else %}
+                Start by adding your first retailer using the form above.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

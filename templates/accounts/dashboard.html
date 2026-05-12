@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dashboard_title }} - WGP-HOME{% endblock %}
+{% block page_title %}{{ dashboard_title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+                <p class="text-blue-100">{{ user.get_role_display }}</p>
+            </div>
+            <div class="bg-white bg-opacity-20 rounded-full p-4">
+                <i class="fas fa-user-circle text-5xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    {% if user.is_super_user %}
+        <!-- Super User Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Statistics Cards -->
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Beneficiaries</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_beneficiaries|default:0 }}</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fas fa-users text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-green-600 font-medium">{{ active_beneficiaries|default:0 }} Active</span>
+                    <span class="mx-2 text-gray-300">|</span>
+                    <span class="text-orange-600 font-medium">{{ frozen_beneficiaries|default:0 }} Frozen</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Compliance Records</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_compliance_records|default:0 }}</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-3">
+                        <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-yellow-600 text-sm font-medium">{{ pending_approvals|default:0 }} Pending Approval</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Redemptions</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_redemptions|default:0 }}</p>
+                    </div>
+                    <div class="bg-purple-100 rounded-full p-3">
+                        <i class="fas fa-store text-purple-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-gray-600">{{ total_retailers|default:0 }} Active Retailers</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Grievances</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_grievances|default:0 }}</p>
+                    </div>
+                    <div class="bg-red-100 rounded-full p-3">
+                        <i class="fas fa-comments text-red-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-orange-600 text-sm font-medium">{{ pending_grievances|default:0 }} Pending</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activities -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                <i class="fas fa-chart-line mr-2 text-blue-600"></i>Recent Activities (Last 7 Days)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-600">Compliance Records</p>
+                    <p class="text-2xl font-bold text-blue-600">{{ recent_activities.compliance_records|default:0 }}</p>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-600">Redemptions</p>
+                    <p class="text-2xl font-bold text-green-600">{{ recent_activities.redemptions|default:0 }}</p>
+                </div>
+                <div class="bg-red-50 rounded-lg p-4">
+                    <p class="text-sm text-gray-600">Grievances</p>
+                    <p class="text-2xl font-bold text-red-600">{{ recent_activities.grievances|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+        
+    {% elif user.is_cvo %}
+        <!-- CVO Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Records</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_compliance_records|default:0 }}</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fas fa-clipboard-list text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Pending Approval</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ pending_approvals|default:0 }}</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-full p-3">
+                        <i class="fas fa-clock text-yellow-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Today's Records</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ today_records|default:0 }}</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-3">
+                        <i class="fas fa-calendar-day text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% elif user.is_rmo %}
+        <!-- RMO Dashboard -->
+        {% if rmo_stats %}
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Redemptions</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.total_redemptions|default:0 }}</p>
+                            <p class="text-sm text-gray-500">Amount: ₱{{ rmo_stats.total_amount|default:"0.00" }}</p>
+                        </div>
+                        <div class="bg-blue-100 rounded-full p-3">
+                            <i class="fas fa-receipt text-blue-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Completed</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.completed|default:0 }}</p>
+                            <p class="text-sm text-gray-500">₱{{ rmo_stats.completed_amount|default:"0.00" }}</p>
+                        </div>
+                        <div class="bg-green-100 rounded-full p-3">
+                            <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Pending</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.pending|default:0 }}</p>
+                            <p class="text-sm text-gray-500">₱{{ rmo_stats.pending_amount|default:"0.00" }}</p>
+                        </div>
+                        <div class="bg-yellow-100 rounded-full p-3">
+                            <i class="fas fa-clock text-yellow-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Retailers</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.total_retailers|default:0 }}</p>
+                            <p class="text-sm text-gray-500">Unique Beneficiaries: {{ rmo_stats.unique_beneficiaries|default:0 }}</p>
+                        </div>
+                        <div class="bg-purple-100 rounded-full p-3">
+                            <i class="fas fa-store text-purple-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-indigo-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Today’s Redemptions</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.today_redemptions|default:0 }}</p>
+                            <p class="text-sm text-gray-500">₱{{ rmo_stats.today_amount|default:"0.00" }}</p>
+                        </div>
+                        <div class="bg-indigo-100 rounded-full p-3">
+                            <i class="fas fa-calendar-day text-indigo-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-teal-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Average (Completed)</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">₱{{ rmo_stats.avg_completed_amount|default:"0.00" }}</p>
+                            <p class="text-sm text-gray-500">Per completed redemption</p>
+                        </div>
+                        <div class="bg-teal-100 rounded-full p-3">
+                            <i class="fas fa-chart-line text-teal-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Cancelled</p>
+                            <p class="text-3xl font-bold text-gray-900 mt-2">{{ rmo_stats.cancelled|default:0 }}</p>
+                            <p class="text-sm text-gray-500">₱{{ rmo_stats.cancelled_amount|default:"0.00" }}</p>
+                        </div>
+                        <div class="bg-red-100 rounded-full p-3">
+                            <i class="fas fa-ban text-red-600 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-star mr-2 text-yellow-500"></i>Top Retailers (by completed amount)
+                    </h3>
+                    {% if rmo_top_retailers %}
+                        <div class="space-y-4">
+                            {% for r in rmo_top_retailers %}
+                            <div class="flex items-center justify-between border border-gray-100 rounded-lg p-4 hover:bg-gray-50">
+                                <div>
+                                    <p class="font-semibold text-gray-900">{{ r.retailer__retailer_name|default:"(No name)" }}</p>
+                                    <p class="text-sm text-gray-500">Completed redemptions: {{ r.total_count }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-lg font-bold text-gray-900">₱{{ r.total_amount|default:"0.00" }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-center py-4">No completed redemptions yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-history mr-2 text-blue-600"></i>Recent Redemptions
+                    </h3>
+                    {% if rmo_recent_redemptions %}
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Beneficiary</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Retailer</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    {% for rec in rmo_recent_redemptions %}
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ rec.redemption_date }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">{{ rec.beneficiary.full_name }}</div>
+                                            <div class="text-sm text-gray-500">{{ rec.beneficiary.beneficiary_id }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">{{ rec.retailer.retailer_name }}</td>
+                                        <td class="px-6 py-4 text-sm text-gray-900">₱{{ rec.amount }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            {% if rec.status == 'COMPLETED' %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Completed</span>
+                                            {% elif rec.status == 'PENDING' %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                                            {% else %}
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-center py-8">No recent redemptions.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-600">No retail data yet. Start recording redemptions to see stats here.</p>
+        </div>
+        {% endif %}
+
+    {% elif user.is_cro %}
+        <!-- CRO Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <p class="text-sm text-gray-600">Total Grievances</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.total|default:0 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <p class="text-sm text-gray-600">Pending</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.pending|default:0 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-indigo-500">
+                <p class="text-sm text-gray-600">In Progress</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.in_progress|default:0 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <p class="text-sm text-gray-600">Resolved</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.resolved|default:0 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-gray-500">
+                <p class="text-sm text-gray-600">Closed</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.closed|default:0 }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <p class="text-sm text-gray-600">Referred</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ cro_totals.referred|default:0 }}</p>
+            </div>
+        </div>
+
+        <!-- Summary by Type -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            {% for stat in cro_type_summary %}
+            <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500">
+                <p class="text-sm text-gray-600">{{ stat.grievance_type|title }}</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stat.total }}</p>
+            </div>
+            {% empty %}
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <p class="text-gray-600">No grievances yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% elif user.is_swo %}
+        <!-- SWO Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Visits</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ swo_stats.total_visits|default:0 }}</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fas fa-home text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-gray-600">{{ swo_stats.today_visits|default:0 }} Today</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Pending Exemptions</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ swo_stats.pending_exemptions|default:0 }}</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-full p-3">
+                        <i class="fas fa-clock text-yellow-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-green-600 font-medium">{{ swo_stats.approved_exemptions|default:0 }} Approved</span>
+                    <span class="mx-2 text-gray-300">|</span>
+                    <span class="text-red-600 font-medium">{{ swo_stats.rejected_exemptions|default:0 }} Rejected</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Active Case Plans</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ swo_stats.active_case_plans|default:0 }}</p>
+                    </div>
+                    <div class="bg-purple-100 rounded-full p-3">
+                        <i class="fas fa-clipboard-list text-purple-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-gray-600">{{ swo_stats.completed_case_plans|default:0 }} Completed</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Frozen Accounts</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ swo_stats.frozen_beneficiaries|default:0 }}</p>
+                    </div>
+                    <div class="bg-red-100 rounded-full p-3">
+                        <i class="fas fa-lock text-red-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <span class="text-sm text-gray-600">{{ swo_stats.follow_ups_required|default:0 }} Follow-ups Required</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SWO Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+            <a href="{% url 'social_welfare:freeze_unfreeze' %}" class="flex items-center space-x-3 p-4 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                <i class="fas fa-lock text-red-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Freeze/Unfreeze</span>
+            </a>
+            <a href="{% url 'social_welfare:list_exemptions' %}" class="flex items-center space-x-3 p-4 bg-yellow-50 hover:bg-yellow-100 rounded-lg transition-colors">
+                <i class="fas fa-check-circle text-yellow-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Exemption Requests</span>
+            </a>
+            <a href="{% url 'social_welfare:list_case_plans' %}" class="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                <i class="fas fa-clipboard-list text-purple-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Case Plans</span>
+            </a>
+        </div>
+
+    {% elif user.is_cec %}
+        <!-- CEC Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Compliance Tags</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ cec_stats.total_compliance_tags|default:0 }}</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <i class="fas fa-tags text-blue-600 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-green-600 font-medium">{{ cec_stats.present_count|default:0 }} Present</span>
+                    <span class="mx-2 text-gray-300">|</span>
+                    <span class="text-red-600 font-medium">{{ cec_stats.absent_count|default:0 }} Absent</span>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Status Updates</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ cec_stats.total_status_updates|default:0 }}</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-3">
+                        <i class="fas fa-sync-alt text-green-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Household Members</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ cec_stats.total_household_members|default:0 }}</p>
+                    </div>
+                    <div class="bg-purple-100 rounded-full p-3">
+                        <i class="fas fa-users text-purple-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Today's Tags</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-2">{{ cec_stats.today_tags|default:0 }}</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-full p-3">
+                        <i class="fas fa-calendar-day text-yellow-600 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Generic Dashboard for other roles -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <p class="text-gray-600">Welcome to your dashboard. Your module-specific statistics will appear here.</p>
+        </div>
+    {% endif %}
+    
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-bolt mr-2 text-yellow-500"></i>Quick Actions
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% if user.is_super_user or user.is_swo or user.is_cec %}
+            <a href="{% url 'beneficiaries:list' %}" class="flex items-center space-x-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                <i class="fas fa-users text-blue-600"></i>
+                <span class="font-medium text-gray-700">View Beneficiaries</span>
+            </a>
+            {% endif %}
+            
+            <a href="#" class="flex items-center space-x-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                <i class="fas fa-file-alt text-green-600"></i>
+                <span class="font-medium text-gray-700">Generate Report</span>
+            </a>
+            
+            {% if user.is_super_user %}
+            <a href="/admin/" target="_blank" class="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                <i class="fas fa-cog text-purple-600"></i>
+                <span class="font-medium text-gray-700">Admin Panel</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

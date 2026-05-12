@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - WGP-HOME{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">{{ page_title }}</h2>
+                <p class="text-sm text-gray-600 mt-1">Update beneficiary information</p>
+            </div>
+            <a href="{% url 'accounts:manage_beneficiaries' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Beneficiaries
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Personal Information -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Personal Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.beneficiary_id.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.beneficiary_id.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.beneficiary_id }}
+                        {% if form.beneficiary_id.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.beneficiary_id.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.date_of_birth.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.date_of_birth.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.date_of_birth }}
+                        {% if form.date_of_birth.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.date_of_birth.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.first_name.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.middle_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.middle_name.label }}
+                        </label>
+                        {{ form.middle_name }}
+                        {% if form.middle_name.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.middle_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.last_name.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.suffix.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.suffix.label }}
+                        </label>
+                        {{ form.suffix }}
+                        {% if form.suffix.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.suffix.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.gender.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.gender.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.gender }}
+                        {% if form.gender.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.gender.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.civil_status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.civil_status.label }}
+                        </label>
+                        {{ form.civil_status }}
+                        {% if form.civil_status.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.civil_status.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Contact Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.phone_number.label }}
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.phone_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Address Information -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Address Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.house_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.house_number.label }}
+                        </label>
+                        {{ form.house_number }}
+                        {% if form.house_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.house_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.street.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.street.label }}
+                        </label>
+                        {{ form.street }}
+                        {% if form.street.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.street.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.barangay.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.barangay.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.barangay }}
+                        {% if form.barangay.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.barangay.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.city_municipality.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.city_municipality.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.city_municipality }}
+                        {% if form.city_municipality.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.city_municipality.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.province.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.province.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.province }}
+                        {% if form.province.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.province.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.region.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.region.label }}
+                        </label>
+                        {{ form.region }}
+                        {% if form.region.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.region.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status and Category -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Status and Category</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.status.label }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.status.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.category.label }}
+                        </label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.category.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Qualifications -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Qualifications</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-center space-x-2">
+                        {{ form.dole_qualified }}
+                        <label for="{{ form.dole_qualified.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.dole_qualified.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.tesda_qualified }}
+                        <label for="{{ form.tesda_qualified.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.tesda_qualified.label }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Beneficiary Tags/Categories -->
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Beneficiary Tags</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_pwd }}
+                        <label for="{{ form.is_pwd.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_pwd.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_senior_citizen }}
+                        <label for="{{ form.is_senior_citizen.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_senior_citizen.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_solo_parent }}
+                        <label for="{{ form.is_solo_parent.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_solo_parent.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_4ps }}
+                        <label for="{{ form.is_4ps.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_4ps.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_well_off }}
+                        <label for="{{ form.is_well_off.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_well_off.label }}
+                        </label>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        {{ form.is_deceased }}
+                        <label for="{{ form.is_deceased.id_for_label }}" class="text-sm font-medium text-gray-700 cursor-pointer">
+                            {{ form.is_deceased.label }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">
+                <a href="{% url 'accounts:manage_beneficiaries' %}" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-save mr-2"></i>Update Beneficiary
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

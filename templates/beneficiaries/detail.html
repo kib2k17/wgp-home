@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}{{ beneficiary.full_name }} - WGP-HOME{% endblock %}
+{% block page_title %}Beneficiary Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Beneficiary Details</h2>
+                <p class="text-sm text-gray-600 mt-1">Complete information and change history</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'beneficiaries:list' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to List
+                </a>
+                {% if is_admin %}
+                <a href="{% url 'accounts:edit_beneficiary' beneficiary.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-edit mr-2"></i>Edit Beneficiary
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Beneficiary Header Card -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">{{ beneficiary.full_name }}</h1>
+                <p class="text-blue-100 font-mono">ID: {{ beneficiary.beneficiary_id }}</p>
+                {% if beneficiary.age %}
+                <p class="text-blue-200 text-sm mt-1">Age: {{ beneficiary.age }} years old</p>
+                {% endif %}
+            </div>
+            <div class="text-right">
+                {% if beneficiary.status == 'ACTIVE' %}
+                    <span class="px-4 py-2 bg-green-500 rounded-lg font-semibold">Active</span>
+                {% elif beneficiary.status == 'FROZEN' %}
+                    <span class="px-4 py-2 bg-orange-500 rounded-lg font-semibold">Frozen</span>
+                {% elif beneficiary.status == 'INACTIVE' %}
+                    <span class="px-4 py-2 bg-gray-500 rounded-lg font-semibold">Inactive</span>
+                {% elif beneficiary.status == 'EXEMPTED' %}
+                    <span class="px-4 py-2 bg-blue-500 rounded-lg font-semibold">Exempted</span>
+                {% elif beneficiary.status == 'ARCHIVED' %}
+                    <span class="px-4 py-2 bg-red-500 rounded-lg font-semibold">Archived</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column - Main Information -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Personal Information -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-user mr-2 text-blue-600"></i>Personal Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Date of Birth</label>
+                        <p class="text-gray-900 mt-1">{{ beneficiary.date_of_birth|date:"M d, Y" }}</p>
+                        {% if beneficiary.age %}
+                        <p class="text-xs text-gray-500 mt-1">Age: {{ beneficiary.age }} years old</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Gender</label>
+                        <p class="text-gray-900 mt-1">{{ beneficiary.get_gender_display }}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Civil Status</label>
+                        <p class="text-gray-900 mt-1">{{ beneficiary.civil_status|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Phone Number</label>
+                        <p class="text-gray-900 mt-1">{{ beneficiary.phone_number|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Email</label>
+                        <p class="text-gray-900 mt-1">{{ beneficiary.email|default:"N/A" }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Address Information -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-map-marker-alt mr-2 text-blue-600"></i>Address
+                </h3>
+                <div class="space-y-2">
+                    {% if beneficiary.house_number or beneficiary.street %}
+                    <p class="text-gray-900">
+                        {{ beneficiary.house_number|default:"" }} {{ beneficiary.street|default:"" }}
+                    </p>
+                    {% endif %}
+                    <p class="text-gray-900 font-medium">{{ beneficiary.barangay }}</p>
+                    <p class="text-gray-900">{{ beneficiary.city_municipality }}, {{ beneficiary.province }}</p>
+                    <p class="text-gray-900">{{ beneficiary.region }}</p>
+                </div>
+            </div>
+            
+            <!-- Categories and Tags -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-tags mr-2 text-blue-600"></i>Categories and Tags
+                </h3>
+                <div class="space-y-4">
+                    <!-- Primary Category -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-600 mb-2 block">Primary Category</label>
+                        <span class="px-3 py-1 rounded-full text-sm font-medium
+                            {% if beneficiary.category == 'PWD' %}bg-purple-100 text-purple-800
+                            {% elif beneficiary.category == 'SENIOR_CITIZEN' %}bg-green-100 text-green-800
+                            {% elif beneficiary.category == 'SOLO_PARENT' %}bg-orange-100 text-orange-800
+                            {% elif beneficiary.category == '4PS' %}bg-indigo-100 text-indigo-800
+                            {% elif beneficiary.category == 'WELL_OFF' %}bg-yellow-100 text-yellow-800
+                            {% elif beneficiary.category == 'DECEASED' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ beneficiary.get_category_display }}
+                        </span>
+                    </div>
+                    
+                    <!-- Tags -->
+                    <div>
+                        <label class="text-sm font-medium text-gray-600 mb-2 block">Tags</label>
+                        <div class="flex flex-wrap gap-2">
+                            {% if beneficiary.is_pwd %}
+                            <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-wheelchair mr-1"></i>PWD
+                            </span>
+                            {% endif %}
+                            {% if beneficiary.is_senior_citizen %}
+                            <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-user-clock mr-1"></i>Senior Citizen
+                            </span>
+                            {% endif %}
+                            {% if beneficiary.is_solo_parent %}
+                            <span class="px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-user-friends mr-1"></i>Solo Parent
+                            </span>
+                            {% endif %}
+                            {% if beneficiary.is_4ps %}
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-hand-holding-heart mr-1"></i>4Ps
+                            </span>
+                            {% endif %}
+                            {% if beneficiary.is_well_off %}
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-home mr-1"></i>Well-off
+                            </span>
+                            {% endif %}
+                            {% if beneficiary.is_deceased %}
+                            <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium">
+                                <i class="fas fa-cross mr-1"></i>Deceased
+                            </span>
+                            {% endif %}
+                            {% if not beneficiary.is_pwd and not beneficiary.is_senior_citizen and not beneficiary.is_solo_parent and not beneficiary.is_4ps and not beneficiary.is_well_off and not beneficiary.is_deceased %}
+                            <span class="text-gray-500 text-sm">No tags assigned</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Qualifications -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-certificate mr-2 text-blue-600"></i>Qualifications
+                </h3>
+                <div class="flex flex-wrap gap-4">
+                    {% if beneficiary.dole_qualified %}
+                        <span class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg font-semibold">
+                            <i class="fas fa-check-circle mr-2"></i>DOLE Qualified
+                        </span>
+                    {% endif %}
+                    {% if beneficiary.tesda_qualified %}
+                        <span class="px-4 py-2 bg-purple-100 text-purple-800 rounded-lg font-semibold">
+                            <i class="fas fa-check-circle mr-2"></i>TESDA Qualified
+                        </span>
+                    {% endif %}
+                    {% if not beneficiary.dole_qualified and not beneficiary.tesda_qualified %}
+                        <p class="text-gray-500">No qualifications yet</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Status Information -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-info-circle mr-2 text-blue-600"></i>Status Information
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Current Status</label>
+                        <p class="mt-1">
+                            <span class="px-3 py-1 rounded-full text-sm font-medium
+                                {% if beneficiary.status == 'ACTIVE' %}bg-green-100 text-green-800
+                                {% elif beneficiary.status == 'FROZEN' %}bg-orange-100 text-orange-800
+                                {% elif beneficiary.status == 'INACTIVE' %}bg-gray-100 text-gray-800
+                                {% elif beneficiary.status == 'EXEMPTED' %}bg-blue-100 text-blue-800
+                                {% elif beneficiary.status == 'ARCHIVED' %}bg-red-100 text-red-800{% endif %}">
+                                {{ beneficiary.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    {% if beneficiary.is_archived %}
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Archive Status</label>
+                        <p class="text-gray-900 mt-1">Archived</p>
+                        {% if beneficiary.archived_at %}
+                        <p class="text-xs text-gray-500 mt-1">{{ beneficiary.archived_at|date:"M d, Y h:i A" }}</p>
+                        {% endif %}
+                        {% if beneficiary.archived_by %}
+                        <p class="text-xs text-gray-500">by {{ beneficiary.archived_by.get_full_name|default:beneficiary.archived_by.username }}</p>
+                        {% endif %}
+                        {% if beneficiary.archive_reason %}
+                        <p class="text-xs text-gray-500 mt-1">Reason: {{ beneficiary.get_archive_reason_display }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if beneficiary.status == 'FROZEN' %}
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Frozen Information</label>
+                        {% if beneficiary.frozen_at %}
+                        <p class="text-gray-900 mt-1">Frozen on {{ beneficiary.frozen_at|date:"M d, Y h:i A" }}</p>
+                        {% endif %}
+                        {% if beneficiary.frozen_by %}
+                        <p class="text-xs text-gray-500">by {{ beneficiary.frozen_by.get_full_name|default:beneficiary.frozen_by.username }}</p>
+                        {% endif %}
+                        {% if beneficiary.freeze_reason %}
+                        <p class="text-sm text-gray-700 mt-2 bg-gray-50 p-2 rounded">{{ beneficiary.freeze_reason }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column - Additional Info -->
+        <div class="space-y-6">
+            <!-- Registration Info -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-info-circle mr-2 text-blue-600"></i>Registration Info
+                </h3>
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <label class="text-gray-600">Registered</label>
+                        <p class="text-gray-900 font-medium">{{ beneficiary.date_registered|date:"M d, Y" }}</p>
+                        <p class="text-xs text-gray-500">{{ beneficiary.date_registered|date:"h:i A" }}</p>
+                        {% if beneficiary.created_by %}
+                        <p class="text-xs text-gray-500 mt-1">by {{ beneficiary.created_by.get_full_name|default:beneficiary.created_by.username }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label class="text-gray-600">Last Updated</label>
+                        <p class="text-gray-900 font-medium">{{ beneficiary.date_updated|date:"M d, Y" }}</p>
+                        <p class="text-xs text-gray-500">{{ beneficiary.date_updated|date:"h:i A" }}</p>
+                        {% if beneficiary.updated_by %}
+                        <p class="text-xs text-gray-500 mt-1">by {{ beneficiary.updated_by.get_full_name|default:beneficiary.updated_by.username }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Household Members -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-users mr-2 text-blue-600"></i>Household Members
+                </h3>
+                {% if household_members %}
+                    <div class="space-y-3">
+                        {% for member in household_members %}
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <p class="font-medium text-gray-900">{{ member.full_name }}</p>
+                            <p class="text-sm text-gray-600">{{ member.relationship }}</p>
+                            {% if member.date_of_birth %}
+                            <p class="text-xs text-gray-500 mt-1">DOB: {{ member.date_of_birth|date:"M d, Y" }}</p>
+                            {% endif %}
+                            {% if member.dole_qualified or member.tesda_qualified %}
+                                <div class="mt-2 flex space-x-2">
+                                    {% if member.dole_qualified %}
+                                        <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">DOLE</span>
+                                    {% endif %}
+                                    {% if member.tesda_qualified %}
+                                        <span class="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded">TESDA</span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-500 text-sm">No household members recorded yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Status Change History (Admin Only) -->
+            {% if is_admin and status_changes %}
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-history mr-2 text-blue-600"></i>Status Change History
+                </h3>
+                <div class="space-y-3">
+                    {% for change in status_changes|slice:":10" %}
+                    <div class="border-l-4 border-blue-400 bg-blue-50 rounded p-3">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">{{ change.change_description }}</p>
+                                <div class="mt-1 flex items-center space-x-4 text-xs text-gray-600">
+                                    {% if change.old_value %}
+                                    <span>From: <span class="font-medium">{{ change.old_value }}</span></span>
+                                    {% endif %}
+                                    {% if change.new_value %}
+                                    <span>To: <span class="font-medium">{{ change.new_value }}</span></span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500">
+                                <p>{{ change.changed_at|date:"M d, Y" }}</p>
+                                <p>{{ change.changed_at|date:"h:i A" }}</p>
+                                {% if change.changed_by %}
+                                <p class="mt-1">by {{ change.changed_by.get_full_name|default:change.changed_by.username }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Tag Change History (Admin Only) -->
+            {% if is_admin and tag_changes %}
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-tags mr-2 text-blue-600"></i>Tag Change History
+                </h3>
+                <div class="space-y-3">
+                    {% for change in tag_changes|slice:":10" %}
+                    <div class="border-l-4 border-purple-400 bg-purple-50 rounded p-3">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">{{ change.change_description }}</p>
+                                <div class="mt-1 flex items-center space-x-4 text-xs text-gray-600">
+                                    {% if change.old_value %}
+                                    <span>From: <span class="font-medium">{{ change.old_value }}</span></span>
+                                    {% endif %}
+                                    {% if change.new_value %}
+                                    <span>To: <span class="font-medium">{{ change.new_value }}</span></span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-right text-xs text-gray-500">
+                                <p>{{ change.changed_at|date:"M d, Y" }}</p>
+                                <p>{{ change.changed_at|date:"h:i A" }}</p>
+                                {% if change.changed_by %}
+                                <p class="mt-1">by {{ change.changed_by.get_full_name|default:change.changed_by.username }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Complete Change History (Admin Only) -->
+            {% if is_admin and change_history %}
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-history mr-2 text-blue-600"></i>Complete Change History
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Change Type</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Field</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Old Value</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">New Value</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Changed By</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for change in change_history %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    <div>{{ change.changed_at|date:"M d, Y" }}</div>
+                                    <div class="text-xs text-gray-500">{{ change.changed_at|date:"h:i A" }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full
+                                        {% if change.change_type == 'STATUS' %}bg-blue-100 text-blue-800
+                                        {% elif change.change_type == 'TAG' %}bg-purple-100 text-purple-800
+                                        {% elif change.change_type == 'FREEZE' %}bg-orange-100 text-orange-800
+                                        {% elif change.change_type == 'ARCHIVE' %}bg-red-100 text-red-800
+                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {{ change.get_change_type_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                    {{ change.field_name }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    {{ change.old_value|default:"—"|truncatewords:10 }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-900 font-medium">
+                                    {{ change.new_value|default:"—"|truncatewords:10 }}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                    {% if change.changed_by %}
+                                    {{ change.changed_by.get_full_name|default:change.changed_by.username }}
+                                    {% else %}
+                                    System
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if change_history|length >= 50 %}
+                <div class="mt-4 text-sm text-gray-600 text-center">
+                    Showing latest 50 changes. Total changes: {{ beneficiary.change_history.count }}
+                </div>
+                {% endif %}
+            </div>
+            {% elif is_admin %}
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                    <i class="fas fa-history mr-2 text-blue-600"></i>Change History
+                </h3>
+                <div class="text-center py-8">
+                    <i class="fas fa-history text-gray-400 text-4xl mb-3"></i>
+                    <p class="text-gray-600">No change history recorded yet</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Archive Information (if archived) -->
+            {% if beneficiary.is_archived %}
+            <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                    <i class="fas fa-archive mr-2 text-red-600"></i>Archive Information
+                </h3>
+                <div class="space-y-2 text-sm">
+                    {% if beneficiary.archived_at %}
+                    <div>
+                        <label class="text-gray-600">Archived At</label>
+                        <p class="text-gray-900">{{ beneficiary.archived_at|date:"M d, Y h:i A" }}</p>
+                    </div>
+                    {% endif %}
+                    {% if beneficiary.archived_by %}
+                    <div>
+                        <label class="text-gray-600">Archived By</label>
+                        <p class="text-gray-900">{{ beneficiary.archived_by.get_full_name|default:beneficiary.archived_by.username }}</p>
+                    </div>
+                    {% endif %}
+                    {% if beneficiary.archive_reason %}
+                    <div>
+                        <label class="text-gray-600">Archive Reason</label>
+                        <p class="text-gray-900">{{ beneficiary.get_archive_reason_display }}</p>
+                    </div>
+                    {% endif %}
+                    {% if beneficiary.archive_notes %}
+                    <div>
+                        <label class="text-gray-600">Archive Notes</label>
+                        <p class="text-gray-700 bg-gray-50 p-2 rounded mt-1">{{ beneficiary.archive_notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

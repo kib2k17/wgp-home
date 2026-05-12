@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Compliance Tags - WGP-HOME{% endblock %}
+{% block page_title %}Compliance Tags{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Search and Filter Section -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="get" class="flex flex-wrap gap-4 items-end">
+            <div class="flex-1 min-w-[250px]">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                <input 
+                    type="text" 
+                    name="search" 
+                    value="{{ search_query }}" 
+                    placeholder="Search by name, ID, or activity..."
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+            </div>
+            <div class="w-48">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tag</label>
+                <select 
+                    name="tag" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                    <option value="">All Tags</option>
+                    <option value="PRESENT" {% if tag_filter == 'PRESENT' %}selected{% endif %}>Present</option>
+                    <option value="ABSENT" {% if tag_filter == 'ABSENT' %}selected{% endif %}>Absent</option>
+                </select>
+            </div>
+            <div class="w-48">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Activity Type</label>
+                <select 
+                    name="activity_type" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                    <option value="">All Types</option>
+                    <option value="COMMUNITY_MEETING" {% if activity_type_filter == 'COMMUNITY_MEETING' %}selected{% endif %}>Community Meeting</option>
+                    <option value="TRAINING" {% if activity_type_filter == 'TRAINING' %}selected{% endif %}>Training</option>
+                    <option value="WORKSHOP" {% if activity_type_filter == 'WORKSHOP' %}selected{% endif %}>Workshop</option>
+                    <option value="ORIENTATION" {% if activity_type_filter == 'ORIENTATION' %}selected{% endif %}>Orientation</option>
+                    <option value="ASSEMBLY" {% if activity_type_filter == 'ASSEMBLY' %}selected{% endif %}>Assembly</option>
+                </select>
+            </div>
+            <div class="w-48">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                <input 
+                    type="date" 
+                    name="date" 
+                    value="{{ date_filter }}"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+            </div>
+            <div>
+                <button type="submit" class="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Tags Table -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-800">Compliance Tags</h3>
+            <a href="{% url 'community_engagement:tag_compliance' %}" class="px-4 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors text-sm">
+                <i class="fas fa-plus mr-2"></i>Add Tag
+            </a>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Beneficiary</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Activity</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tag</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tagged By</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for tag in tags %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ tag.activity_date }}</td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">{{ tag.beneficiary.full_name }}</div>
+                            <div class="text-sm text-gray-500">{{ tag.beneficiary.beneficiary_id }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">{{ tag.activity_name }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ tag.get_activity_type_display }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if tag.compliance_tag == 'PRESENT' %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>
+                            {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Absent</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ tag.tagged_by.username|default:"-" }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <a href="{% url 'community_engagement:tag_compliance_edit' tag.id %}" class="text-blue-600 hover:text-blue-900">
+                                <i class="fas fa-edit mr-1"></i>Edit
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                            <i class="fas fa-inbox text-4xl mb-2"></i>
+                            <p>No compliance tags found.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if tags.has_other_pages %}
+        <div class="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+            <div class="text-sm text-gray-700">
+                Showing {{ tags.start_index }} to {{ tags.end_index }} of {{ tags.paginator.count }} results
+            </div>
+            <div class="flex space-x-2">
+                {% if tags.has_previous %}
+                    <a href="?page={{ tags.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if tag_filter %}&tag={{ tag_filter }}{% endif %}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Previous</a>
+                {% endif %}
+                {% if tags.has_next %}
+                    <a href="?page={{ tags.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if tag_filter %}&tag={{ tag_filter }}{% endif %}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Next</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

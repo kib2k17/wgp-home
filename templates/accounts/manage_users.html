@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - WGP-HOME{% endblock %}
+{% block page_title %}Manage User Accounts{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Manage User Accounts</h2>
+                <p class="text-sm text-gray-600 mt-1">View and manage all system users</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+                <a href="{% url 'accounts:add_user' %}" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-user-plus mr-2"></i>Add New User
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="get" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Search -->
+                <div>
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input 
+                        type="text" 
+                        id="search" 
+                        name="search" 
+                        value="{{ search_query }}"
+                        placeholder="Username, email, name, or employee ID..."
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+
+                <!-- Role Filter -->
+                <div>
+                    <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
+                    <select 
+                        id="role" 
+                        name="role"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="">All Roles</option>
+                        {% for role_value, role_label in roles %}
+                        <option value="{{ role_value }}" {% if role_filter == role_value %}selected{% endif %}>
+                            {{ role_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            {% if search_query or role_filter %}
+            <div>
+                <a href="{% url 'accounts:manage_users' %}" class="inline-block px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-times mr-2"></i>Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        {% if users %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Joined</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for user in users %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">
+                                        {{ user.get_full_name|default:user.username }}
+                                    </div>
+                                    <div class="text-sm text-gray-500">{{ user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ user.email|default:"—" }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full 
+                                {% if user.role == 'SUPER_USER' %}bg-purple-100 text-purple-800
+                                {% elif user.role == 'CVO' %}bg-blue-100 text-blue-800
+                                {% elif user.role == 'RMO' %}bg-green-100 text-green-800
+                                {% elif user.role == 'CRO' %}bg-yellow-100 text-yellow-800
+                                {% elif user.role == 'SWO' %}bg-red-100 text-red-800
+                                {% elif user.role == 'CEC' %}bg-indigo-100 text-indigo-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ user.get_role_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ user.employee_id|default:"—" }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if user.is_active %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Inactive</span>
+                            {% endif %}
+                            {% if user.is_superuser %}
+                            <span class="ml-2 px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">Admin</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ user.date_joined|date:"M d, Y" }}</div>
+                            <div class="text-xs text-gray-500">{{ user.date_joined|date:"h:i A" }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if user.last_login %}
+                            <div class="text-sm text-gray-900">{{ user.last_login|date:"M d, Y" }}</div>
+                            <div class="text-xs text-gray-500">{{ user.last_login|date:"h:i A" }}</div>
+                            {% else %}
+                            <span class="text-sm text-gray-400">Never</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex items-center space-x-2">
+                                <a href="{% url 'accounts:edit_user' user.id %}" class="text-blue-600 hover:text-blue-900" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if user.is_active %}
+                                <span class="text-green-600" title="User is active">
+                                    <i class="fas fa-check-circle"></i>
+                                </span>
+                                {% else %}
+                                <span class="text-red-600" title="User is inactive">
+                                    <i class="fas fa-times-circle"></i>
+                                </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if users.has_other_pages %}
+        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing page {{ users.number }} of {{ users.paginator.num_pages }}
+                    (Total: {{ users.paginator.count }} users)
+                </div>
+                <div class="flex space-x-2">
+                    {% if users.has_previous %}
+                    <a href="?page={{ users.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Previous
+                    </a>
+                    {% endif %}
+                    
+                    {% if users.has_next %}
+                    <a href="?page={{ users.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Next
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-12 text-center">
+            <i class="fas fa-users text-gray-400 text-5xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">No Users Found</h3>
+            <p class="text-sm text-gray-600 mb-4">
+                {% if search_query or role_filter %}
+                Try adjusting your search or filter criteria.
+                {% else %}
+                No users found in the system.
+                {% endif %}
+            </p>
+            <a href="{% url 'accounts:add_user' %}" class="inline-block px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors">
+                <i class="fas fa-user-plus mr-2"></i>Add New User
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Information Box -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4">
+        <div class="flex items-start">
+            <i class="fas fa-info-circle text-blue-600 text-xl mr-3 mt-1"></i>
+            <div>
+                <h4 class="font-semibold text-blue-900 mb-1">About User Management</h4>
+                <ul class="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                    <li>Use the search box to find users by username, email, name, or employee ID.</li>
+                    <li>Filter by role to see users with specific permissions.</li>
+                    <li>Click the edit icon to modify user details.</li>
+                    <li>To add new users, use the "Add New User" button.</li>
+                    <li>User status (Active/Inactive) determines if they can log in.</li>
+                    <li>Passwords can be changed when editing users.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

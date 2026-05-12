@@ -1,0 +1,9 @@
+LOGIN CREDENTIALS:
+============================================================
+Username: superuser       Password: admin123   Role: Super User/Administrator - pending function
+Username: cvo_user        Password: cvo123     Role: Compliance Verification Officer - done 
+Username: rmo_user        Password: rmo123     Role: Retail Management Officer - pending function
+Username: cro_user        Password: cro123     Role: Complaint Resolution Officer - done
+Username: swo_user        Password: swo123     Role: Social Welfare Officer
+Username: cec_user        Password: cec123     Role: Community Engagement Coordinator - done
+============================================================

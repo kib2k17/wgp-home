@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - WGP-HOME{% endblock %}
+{% block page_title %}Super User/Administrator Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-xl shadow-lg p-6 text-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold mb-2">Administrator Dashboard</h1>
+                <p class="text-blue-100">System Management & Administration</p>
+            </div>
+            <div class="bg-white bg-opacity-20 rounded-full p-4">
+                <i class="fas fa-user-shield text-5xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Users</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_users|default:0 }}</p>
+                </div>
+                <div class="bg-blue-100 rounded-full p-3">
+                    <i class="fas fa-users text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Active Beneficiaries</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ active_beneficiaries|default:0 }}</p>
+                </div>
+                <div class="bg-green-100 rounded-full p-3">
+                    <i class="fas fa-user-check text-green-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Archived</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ archived_beneficiaries|default:0 }}</p>
+                </div>
+                <div class="bg-orange-100 rounded-full p-3">
+                    <i class="fas fa-archive text-orange-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-purple-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Retailers</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ total_retailers|default:0 }}</p>
+                </div>
+                <div class="bg-purple-100 rounded-full p-3">
+                    <i class="fas fa-store text-purple-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Category Statistics -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-chart-pie mr-2 text-blue-600"></i>Beneficiary Categories
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-blue-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">PWD</p>
+                <p class="text-2xl font-bold text-blue-600">{{ pwd_count|default:0 }}</p>
+            </div>
+            <div class="bg-green-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Senior Citizen</p>
+                <p class="text-2xl font-bold text-green-600">{{ senior_citizen_count|default:0 }}</p>
+            </div>
+            <div class="bg-purple-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Solo Parent</p>
+                <p class="text-2xl font-bold text-purple-600">{{ solo_parent_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Approvals -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Pending SWO Approvals</h3>
+                <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-semibold">{{ pending_swo_approvals|default:0 }}</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">Notifications from Social Welfare Officers requiring approval</p>
+            <a href="{% url 'accounts:approve_notifications' %}?type=swo" class="text-blue-600 hover:text-blue-800 font-medium">
+                Review Approvals <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-red-500">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Pending Compliance Approvals</h3>
+                <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-semibold">{{ pending_compliance_approvals|default:0 }}</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">Notifications from Compliance Officers requiring approval</p>
+            <a href="{% url 'accounts:approve_notifications' %}?type=compliance" class="text-blue-600 hover:text-blue-800 font-medium">
+                Review Approvals <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Admin Functions -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-tools mr-2 text-blue-600"></i>Administrative Functions
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="{% url 'accounts:manage_users' %}" class="flex items-center space-x-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                <i class="fas fa-user-plus text-blue-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Manage User Accounts</span>
+            </a>
+            
+            <a href="{% url 'accounts:manage_retailers' %}" class="flex items-center space-x-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                <i class="fas fa-store text-green-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Manage Retailers</span>
+            </a>
+            
+            <a href="{% url 'accounts:manage_beneficiaries' %}" class="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                <i class="fas fa-users text-purple-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Manage Beneficiaries</span>
+            </a>
+            
+            <a href="{% url 'accounts:generate_attendance_nes' %}" class="flex items-center space-x-3 p-4 bg-yellow-50 hover:bg-yellow-100 rounded-lg transition-colors">
+                <i class="fas fa-clipboard-list text-yellow-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Generate Attendance For NES</span>
+            </a>
+            
+            <a href="{% url 'accounts:generate_statistics' %}" class="flex items-center space-x-3 p-4 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
+                <i class="fas fa-chart-bar text-indigo-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Generate Statistics</span>
+            </a>
+            
+            <a href="{% url 'accounts:archive_management' %}" class="flex items-center space-x-3 p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                <i class="fas fa-archive text-gray-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Archive Management</span>
+            </a>
+            
+            <a href="{% url 'accounts:untagged_mistagged' %}" class="flex items-center space-x-3 p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
+                <i class="fas fa-tags text-orange-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Untagged/Mistagged</span>
+            </a>
+            
+            <a href="{% url 'accounts:tag_beneficiaries' %}" class="flex items-center space-x-3 p-4 bg-pink-50 hover:bg-pink-100 rounded-lg transition-colors">
+                <i class="fas fa-tag text-pink-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Tag Beneficiaries</span>
+            </a>
+            
+            <a href="{% url 'accounts:approve_notifications' %}" class="flex items-center space-x-3 p-4 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                <i class="fas fa-check-double text-red-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Approve Notifications</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Grievance Details - WGP-HOME{% endblock %}
+{% block page_title %}Grievance Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">{{ grievance.subject }}</h2>
+                <p class="text-sm text-gray-600">{{ grievance.get_grievance_type_display }}</p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <a href="{% url 'grievances:update_grievance' grievance.id %}" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                    <i class="fas fa-edit mr-2"></i>Update
+                </a>
+                <a href="{% url 'grievances:dashboard' %}" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Details</h3>
+                <p class="text-sm text-gray-700 whitespace-pre-line">{{ grievance.description }}</p>
+                <div class="mt-3 text-sm text-gray-600">
+                    <p><span class="font-medium">Status:</span> {{ grievance.get_status_display }}</p>
+                    <p><span class="font-medium">Referral:</span> {{ grievance.get_referral_status_display }}</p>
+                    {% if grievance.referred_to %}<p><span class="font-medium">Referred To:</span> {{ grievance.referred_to }}</p>{% endif %}
+                </div>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Complainant</h3>
+                {% if grievance.beneficiary %}
+                <p class="text-sm text-gray-700">{{ grievance.beneficiary.full_name }} ({{ grievance.beneficiary.beneficiary_id }})</p>
+                {% else %}
+                <p class="text-sm text-gray-700">{{ grievance.complainant_name|default:"Anonymous" }}</p>
+                <p class="text-sm text-gray-600">{{ grievance.complainant_contact }}</p>
+                <p class="text-sm text-gray-600 whitespace-pre-line">{{ grievance.complainant_address }}</p>
+                {% endif %}
+
+                <div class="mt-4 text-sm text-gray-600">
+                    <p><span class="font-medium">Recorded By:</span> {{ grievance.recorded_by.get_full_name|default:grievance.recorded_by.username }}</p>
+                    <p><span class="font-medium">Recorded At:</span> {{ grievance.recorded_at|date:"M d, Y g:i A" }}</p>
+                    {% if grievance.resolved_by %}<p><span class="font-medium">Resolved By:</span> {{ grievance.resolved_by.get_full_name|default:grievance.resolved_by.username }}</p>{% endif %}
+                    {% if grievance.resolved_at %}<p><span class="font-medium">Resolved At:</span> {{ grievance.resolved_at|date:"M d, Y g:i A" }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Action Taken</h3>
+                <p class="text-sm text-gray-700 whitespace-pre-line">{{ grievance.action_taken|default:"—" }}</p>
+            </div>
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Resolution Notes</h3>
+                <p class="text-sm text-gray-700 whitespace-pre-line">{{ grievance.resolution_notes|default:"—" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+

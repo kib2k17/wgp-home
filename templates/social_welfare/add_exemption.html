@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Add Exemption Request - WGP-HOME{% endblock %}
+{% block page_title %}Add Exemption Request{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Add Exemption Request</h2>
+                <p class="text-sm text-gray-600 mt-1">Create a new exemption request for a beneficiary</p>
+            </div>
+            <a href="{% url 'social_welfare:list_exemptions' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Exemptions
+            </a>
+        </div>
+    </div>
+
+    <!-- Information Box -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+            </div>
+            <div class="ml-3">
+                <h4 class="text-sm font-semibold text-blue-900 mb-2">About Exemption Requests</h4>
+                <ul class="text-sm text-blue-800 space-y-1">
+                    <li>• Exemption requests allow beneficiaries to be exempted from certain program requirements</li>
+                    <li>• Provide a clear reason for the exemption request</li>
+                    <li>• Upload supporting documents: Medical Certificate, Endorsement Letter, and/or Approval Letter</li>
+                    <li>• Supported file formats: PDF, DOC, DOCX, JPG, PNG</li>
+                    <li>• Requests will be reviewed and validated by SWO officers</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exemption Request Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-6">
+            <i class="fas fa-file-alt mr-2 text-blue-600"></i>Exemption Request Details
+        </h3>
+        
+        <form method="post" enctype="multipart/form-data" class="space-y-6" id="exemptionForm">
+            {% csrf_token %}
+            
+            <!-- Beneficiary Selection -->
+            <div>
+                <label for="{{ form.beneficiary.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-user mr-1"></i>{{ form.beneficiary.label }} <span class="text-red-500">*</span>
+                </label>
+                {{ form.beneficiary }}
+                {% if form.beneficiary.errors %}
+                <p class="mt-1 text-sm text-red-600 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-1"></i>{{ form.beneficiary.errors.0 }}
+                </p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500">Select the beneficiary who needs an exemption</p>
+            </div>
+
+            <!-- Request Reason -->
+            <div>
+                <label for="{{ form.request_reason.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-comment-alt mr-1"></i>{{ form.request_reason.label }} <span class="text-red-500">*</span>
+                </label>
+                {{ form.request_reason }}
+                {% if form.request_reason.errors %}
+                <p class="mt-1 text-sm text-red-600 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-1"></i>{{ form.request_reason.errors.0 }}
+                </p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500">Provide a detailed reason for the exemption request</p>
+            </div>
+
+            <!-- Supporting Documents Section -->
+            <div class="border-t border-gray-200 pt-6">
+                <h4 class="text-sm font-semibold text-gray-700 mb-4">
+                    <i class="fas fa-file-upload mr-2"></i>Supporting Documents
+                </h4>
+                <p class="text-xs text-gray-500 mb-4">Upload supporting documents (PDF, DOC, DOCX, JPG, PNG)</p>
+                
+                <div class="space-y-4">
+                    <!-- Medical Certificate -->
+                    <div>
+                        <label for="{{ form.medical_certificate.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-file-medical mr-1"></i>Medical Certificate
+                        </label>
+                        {{ form.medical_certificate }}
+                        {% if form.medical_certificate.errors %}
+                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                            <i class="fas fa-exclamation-circle mr-1"></i>{{ form.medical_certificate.errors.0 }}
+                        </p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Upload medical certificate document</p>
+                    </div>
+
+                    <!-- Endorsement Letter -->
+                    <div>
+                        <label for="{{ form.endorse_letter.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-file-signature mr-1"></i>Endorsement Letter
+                        </label>
+                        {{ form.endorse_letter }}
+                        {% if form.endorse_letter.errors %}
+                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                            <i class="fas fa-exclamation-circle mr-1"></i>{{ form.endorse_letter.errors.0 }}
+                        </p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Upload endorsement letter document</p>
+                    </div>
+
+                    <!-- Approval Letter -->
+                    <div>
+                        <label for="{{ form.approval_letter.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-file-check mr-1"></i>Approval Letter
+                        </label>
+                        {{ form.approval_letter }}
+                        {% if form.approval_letter.errors %}
+                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                            <i class="fas fa-exclamation-circle mr-1"></i>{{ form.approval_letter.errors.0 }}
+                        </p>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Upload approval letter document</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+                <div>
+                    <p class="text-xs text-gray-500">
+                        <span class="text-red-500">*</span> Required fields
+                    </p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'social_welfare:list_exemptions' %}" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg">
+                        <i class="fas fa-save mr-2"></i>Submit Request
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Selected Beneficiary Info (if JavaScript enabled) -->
+    <div id="beneficiaryInfo" class="bg-gray-50 rounded-lg p-6 hidden">
+        <h4 class="text-sm font-semibold text-gray-800 mb-3">Selected Beneficiary Information</h4>
+        <div id="beneficiaryDetails" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <!-- Will be populated by JavaScript -->
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const beneficiarySelect = document.getElementById('{{ form.beneficiary.id_for_label }}');
+    const beneficiaryInfo = document.getElementById('beneficiaryInfo');
+    const beneficiaryDetails = document.getElementById('beneficiaryDetails');
+    
+    // Store beneficiary data (would need to be fetched from backend in real implementation)
+    const beneficiaryData = {};
+    
+    // Show beneficiary info when selected
+    beneficiarySelect.addEventListener('change', function() {
+        const selectedId = this.value;
+        if (selectedId) {
+            // In a real implementation, you would fetch beneficiary details via AJAX
+            // For now, we'll show a simple message
+            beneficiaryInfo.classList.remove('hidden');
+            beneficiaryDetails.innerHTML = `
+                <div>
+                    <span class="font-medium text-gray-700">Beneficiary ID:</span>
+                    <span class="text-gray-900 ml-2 font-mono">${this.options[this.selectedIndex].text.split(' - ')[0] || 'N/A'}</span>
+                </div>
+                <div>
+                    <span class="font-medium text-gray-700">Name:</span>
+                    <span class="text-gray-900 ml-2">${this.options[this.selectedIndex].text}</span>
+                </div>
+            `;
+        } else {
+            beneficiaryInfo.classList.add('hidden');
+        }
+    });
+    
+    // Form validation
+    const form = document.getElementById('exemptionForm');
+    form.addEventListener('submit', function(e) {
+        const beneficiary = beneficiarySelect.value;
+        const reason = document.getElementById('{{ form.request_reason.id_for_label }}').value.trim();
+        const medicalCert = document.getElementById('{{ form.medical_certificate.id_for_label }}').files.length;
+        const endorseLetter = document.getElementById('{{ form.endorse_letter.id_for_label }}').files.length;
+        const approvalLetter = document.getElementById('{{ form.approval_letter.id_for_label }}').files.length;
+        
+        if (!beneficiary) {
+            e.preventDefault();
+            alert('Please select a beneficiary');
+            beneficiarySelect.focus();
+            return false;
+        }
+        
+        if (!reason) {
+            e.preventDefault();
+            alert('Please provide a reason for the exemption request');
+            document.getElementById('{{ form.request_reason.id_for_label }}').focus();
+            return false;
+        }
+        
+        // Check if at least one document is uploaded
+        if (!medicalCert && !endorseLetter && !approvalLetter) {
+            if (!confirm('No supporting documents uploaded. Do you want to continue without documents?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+        
+        // Validate file sizes (max 10MB per file)
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        const fileInputs = [
+            document.getElementById('{{ form.medical_certificate.id_for_label }}'),
+            document.getElementById('{{ form.endorse_letter.id_for_label }}'),
+            document.getElementById('{{ form.approval_letter.id_for_label }}')
+        ];
+        
+        for (let input of fileInputs) {
+            if (input.files.length > 0) {
+                for (let file of input.files) {
+                    if (file.size > maxSize) {
+                        e.preventDefault();
+                        alert(`File "${file.name}" is too large. Maximum file size is 10MB.`);
+                        return false;
+                    }
+                }
+            }
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+    });
+    
+    // Make beneficiary dropdown searchable (basic implementation)
+    // For better UX, consider using Select2 or similar library
+    const searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.className = 'w-full px-3 py-2 border border-gray-300 rounded-lg mb-2';
+    searchInput.placeholder = 'Search beneficiaries...';
+    
+    // Insert search input before select (optional enhancement)
+    // beneficiarySelect.parentNode.insertBefore(searchInput, beneficiarySelect);
+});
+</script>
+
+<style>
+/* Improve select dropdown styling */
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+}
+
+/* Textarea styling */
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* File input styling */
+input[type="file"] {
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+    margin-right: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 0;
+    background-color: #dbeafe;
+    color: #1e40af;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background-color: #bfdbfe;
+}
+
+/* Focus states */
+select:focus,
+textarea:focus,
+input[type="file"]:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #3b82f6;
+    border-color: #3b82f6;
+}
+</style>
+{% endblock %}
+

@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Tag Beneficiaries - WGP-HOME{% endblock %}
+{% block page_title %}Tag Beneficiaries{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Tag Beneficiaries</h2>
+                <p class="text-sm text-gray-600 mt-1">Tag beneficiaries with 4Ps, Well-off, or Deceased status</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Warning Box -->
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-yellow-600 text-xl"></i>
+            </div>
+            <div class="ml-3">
+                <h4 class="text-sm font-semibold text-yellow-900 mb-2">Important Notes</h4>
+                <ul class="text-sm text-yellow-800 space-y-1">
+                    <li>• Tagging a beneficiary as <strong>Deceased</strong> will automatically archive them</li>
+                    <li>• Tagging a beneficiary as <strong>Well-off</strong> will automatically archive them</li>
+                    <li>• Tagging a beneficiary as <strong>4Ps</strong> will update their category but keep them active</li>
+                    <li>• Archived beneficiaries cannot be unarchived through this interface</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="get" class="space-y-4">
+            <div class="flex items-end space-x-4">
+                <div class="flex-1">
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search Beneficiaries</label>
+                    <input 
+                        type="text" 
+                        id="search" 
+                        name="search" 
+                        value="{{ search_query }}"
+                        placeholder="Name or Beneficiary ID..."
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+                <div>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                        <i class="fas fa-search mr-2"></i>Search
+                    </button>
+                </div>
+                {% if search_query %}
+                <div>
+                    <a href="{% url 'accounts:tag_beneficiaries' %}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-times mr-2"></i>Clear
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Tagging Form -->
+    {% if beneficiaries %}
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Tag Beneficiaries</h3>
+                    <p class="text-sm text-gray-600 mt-1">Showing {{ beneficiaries.start_index }} to {{ beneficiaries.end_index }} of {{ beneficiaries.paginator.count }} beneficiaries</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Beneficiary ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barangay</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Tags</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tags</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for beneficiary in beneficiaries %}
+                    <tr class="hover:bg-gray-50 {% if beneficiary.is_deceased %}bg-red-50{% elif beneficiary.is_well_off %}bg-yellow-50{% endif %}">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-mono text-gray-900">{{ beneficiary.beneficiary_id }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">{{ beneficiary.full_name }}</div>
+                            {% if beneficiary.date_of_birth %}
+                            <div class="text-xs text-gray-500">Age: {{ beneficiary.age|default:"—" }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ beneficiary.barangay }}</div>
+                            <div class="text-xs text-gray-500">{{ beneficiary.city_municipality }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-wrap gap-1">
+                                {% if beneficiary.is_4ps %}
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800">4Ps</span>
+                                {% endif %}
+                                {% if beneficiary.is_well_off %}
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">Well-off</span>
+                                {% endif %}
+                                {% if beneficiary.is_deceased %}
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Deceased</span>
+                                {% endif %}
+                                {% if not beneficiary.is_4ps and not beneficiary.is_well_off and not beneficiary.is_deceased %}
+                                <span class="text-xs text-gray-400">None</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <form method="post" id="tag-form-{{ beneficiary.beneficiary_id }}" class="tag-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="beneficiary_id" value="{{ beneficiary.beneficiary_id }}">
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="tags" value="4ps" 
+                                               {% if beneficiary.is_4ps %}checked{% endif %}
+                                               class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2 text-sm text-gray-700">4Ps</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="tags" value="well_off"
+                                               {% if beneficiary.is_well_off %}checked{% endif %}
+                                               class="rounded border-gray-300 text-yellow-600 focus:ring-yellow-500">
+                                        <span class="ml-2 text-sm text-gray-700">Well-off</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="tags" value="deceased"
+                                               {% if beneficiary.is_deceased %}checked{% endif %}
+                                               class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                        <span class="ml-2 text-sm text-gray-700">Deceased</span>
+                                    </label>
+                                </div>
+                            </form>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <button type="submit" form="tag-form-{{ beneficiary.beneficiary_id }}" 
+                                    class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-save mr-1"></i>Save
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+            <!-- Pagination -->
+            {% if beneficiaries.has_other_pages %}
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="text-sm text-gray-700">
+                        Page {{ beneficiaries.number }} of {{ beneficiaries.paginator.num_pages }}
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        {% if beneficiaries.has_previous %}
+                        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                        <a href="?page={{ beneficiaries.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                            <i class="fas fa-angle-double-left"></i>
+                        </span>
+                        <span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                            <i class="fas fa-angle-left"></i>
+                        </span>
+                        {% endif %}
+
+                        <span class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">
+                            Page {{ beneficiaries.number }} of {{ beneficiaries.paginator.num_pages }}
+                        </span>
+
+                        {% if beneficiaries.has_next %}
+                        <a href="?page={{ beneficiaries.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ beneficiaries.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+                           class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                        {% else %}
+                        <span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                            <i class="fas fa-angle-right"></i>
+                        </span>
+                        <span class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-400 cursor-not-allowed">
+                            <i class="fas fa-angle-double-right"></i>
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-white rounded-lg shadow-md p-12 text-center">
+        <i class="fas fa-users text-gray-400 text-5xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">No Beneficiaries Found</h3>
+        <p class="text-sm text-gray-600">
+            {% if search_query %}
+            No beneficiaries match your search criteria.
+            {% else %}
+            There are no active beneficiaries to tag.
+            {% endif %}
+        </p>
+        {% if search_query %}
+        <div class="mt-4">
+            <a href="{% url 'accounts:tag_beneficiaries' %}" class="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                <i class="fas fa-times mr-2"></i>Clear Search
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Retail Dashboard - WGP-HOME{% endblock %}
+{% block page_title %}Retail Management Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Retailer Status Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-green-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Active Retailers</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ retailer_stats.active_count|default:0 }}</p>
+                </div>
+                <div class="bg-green-100 rounded-full p-3">
+                    <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-gray-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Inactive Retailers</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ retailer_stats.inactive_count|default:0 }}</p>
+                </div>
+                <div class="bg-gray-100 rounded-full p-3">
+                    <i class="fas fa-ban text-gray-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Retailers</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ retailer_stats.total_count|default:0 }}</p>
+                </div>
+                <div class="bg-blue-100 rounded-full p-3">
+                    <i class="fas fa-store text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recently Modified Retailers -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-clock mr-2 text-blue-600"></i>Recently Modified Retailers
+                </h3>
+                <a href="{% url 'retail:list_retailers' %}" class="text-sm text-blue-600 hover:text-blue-800">
+                    View All <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+            {% if recently_modified_retailers %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Retailer</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Last Modified</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            {% for retailer in recently_modified_retailers %}
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3">
+                                    <a href="{% url 'retail:view_retailer' retailer.id %}" class="text-sm font-medium text-blue-600 hover:text-blue-800">
+                                        {{ retailer.retailer_name }}
+                                    </a>
+                                    <p class="text-xs text-gray-500">{{ retailer.city_municipality }}</p>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    {% if retailer.is_active %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                                    {% else %}
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                                    {{ retailer.updated_at|timesince }} ago
+                                    <p class="text-xs text-gray-400">{{ retailer.updated_at|date:"M d, Y g:i A" }}</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-8">No retailers found.</p>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                <i class="fas fa-bolt mr-2 text-yellow-500"></i>Quick Actions
+            </h3>
+            <div class="grid grid-cols-1 gap-4">
+                <a href="{% url 'retail:list_retailers' %}" class="flex items-center space-x-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                    <i class="fas fa-store-alt text-blue-600 text-xl"></i>
+                    <span class="font-medium text-gray-700">Manage Retailers</span>
+                </a>
+                <a href="{% url 'retail:add_retailer' %}" class="flex items-center space-x-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                    <i class="fas fa-plus-circle text-green-600 text-xl"></i>
+                    <span class="font-medium text-gray-700">Add New Retailer</span>
+                </a>
+                <a href="{% url 'retail:redemption_history' %}" class="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                    <i class="fas fa-history text-purple-600 text-xl"></i>
+                    <span class="font-medium text-gray-700">Redemption History</span>
+                </a>
+                <a href="{% url 'retail:generate_settlement_report' %}" class="flex items-center space-x-3 p-4 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
+                    <i class="fas fa-file-invoice-dollar text-indigo-600 text-xl"></i>
+                    <span class="font-medium text-gray-700">Settlement Report</span>
+                </a>
+                <a href="{% url 'retail:attendance_list' %}" class="flex items-center space-x-3 p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
+                    <i class="fas fa-list text-orange-600 text-xl"></i>
+                    <span class="font-medium text-gray-700">Generate Attendance List</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

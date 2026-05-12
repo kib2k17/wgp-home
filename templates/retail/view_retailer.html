@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}View Retailer - {{ retailer.retailer_name }} - WGP-HOME{% endblock %}
+{% block page_title %}Retailer Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Actions -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">{{ retailer.retailer_name }}</h2>
+            <p class="text-gray-600 mt-1">{{ retailer.owner_name }}</p>
+        </div>
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'retail:edit_retailer' retailer.id %}" class="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+                <i class="fas fa-edit mr-2"></i>Edit
+            </a>
+            <a href="{% url 'retail:list_retailers' %}" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Basic Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                <i class="fas fa-info-circle mr-2 text-blue-600"></i>Basic Information
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Retailer Name</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.retailer_name }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Owner Name</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.owner_name }}</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Status</label>
+                        <p class="mt-1">
+                            {% if retailer.is_active %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+                            {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-600">Region</label>
+                        <p class="text-gray-900 mt-1">{{ retailer.region|default:"Caraga" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                <i class="fas fa-phone mr-2 text-green-600"></i>Contact Information
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Phone Number</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.phone_number|default:"—" }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Email</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.email|default:"—" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                <i class="fas fa-map-marker-alt mr-2 text-red-600"></i>Address
+            </h3>
+            <div class="space-y-4">
+                {% if retailer.house_number or retailer.street %}
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Street Address</label>
+                    <p class="text-gray-900 mt-1">
+                        {% if retailer.house_number %}{{ retailer.house_number }}{% endif %}
+                        {% if retailer.street %} {{ retailer.street }}{% endif %}
+                        {% if not retailer.house_number and not retailer.street %}—{% endif %}
+                    </p>
+                </div>
+                {% endif %}
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Barangay</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.barangay }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">City/Municipality</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.city_municipality }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Province</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.province }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Information -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+                <i class="fas fa-briefcase mr-2 text-purple-600"></i>Business Information
+            </h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Business Permit Number</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.business_permit_number|default:"—" }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">TIN Number</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.tin_number|default:"—" }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Created At</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.created_at|date:"F d, Y g:i A" }}</p>
+                </div>
+                {% if retailer.created_by %}
+                <div>
+                    <label class="text-sm font-medium text-gray-600">Created By</label>
+                    <p class="text-gray-900 mt-1">{{ retailer.created_by.get_full_name|default:retailer.created_by.username }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Redemption Statistics -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-chart-bar mr-2 text-indigo-600"></i>Redemption Statistics
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-blue-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Total Redemptions</p>
+                <p class="text-2xl font-bold text-blue-600">{{ redemption_stats.total_count|default:0 }}</p>
+            </div>
+            <div class="bg-green-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Total Amount</p>
+                <p class="text-2xl font-bold text-green-600">₱{{ redemption_stats.total_amount|default:"0.00" }}</p>
+            </div>
+            <div class="bg-yellow-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Completed</p>
+                <p class="text-2xl font-bold text-yellow-600">{{ redemption_stats.completed_count|default:0 }}</p>
+            </div>
+            <div class="bg-orange-50 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Pending</p>
+                <p class="text-2xl font-bold text-orange-600">{{ redemption_stats.pending_count|default:0 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Redemptions -->
+    {% if recent_redemptions %}
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">
+            <i class="fas fa-history mr-2 text-gray-600"></i>Recent Redemptions
+        </h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Beneficiary</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for redemption in recent_redemptions %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ redemption.redemption_date }}</td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">{{ redemption.beneficiary.full_name }}</div>
+                            <div class="text-sm text-gray-500">{{ redemption.beneficiary.beneficiary_id }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">₱{{ redemption.amount }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if redemption.status == 'COMPLETED' %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Completed</span>
+                            {% elif redemption.status == 'PENDING' %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                            {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Cancelled</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

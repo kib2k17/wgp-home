@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Process Approval - WGP-HOME{% endblock %}
+{% block page_title %}Process Approval{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Back Button -->
+    <div class="flex items-center">
+        <a href="{% url 'accounts:approve_notifications' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Approvals
+        </a>
+    </div>
+
+    <!-- Notification Details Card -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Review Notification</h2>
+            <span class="px-3 py-1 {% if notification.approval_type == 'SWO' %}bg-yellow-100 text-yellow-800{% else %}bg-red-100 text-red-800{% endif %} rounded-full text-sm font-semibold">
+                {{ notification.get_approval_type_display }}
+            </span>
+        </div>
+
+        <!-- Beneficiary Information -->
+        <div class="border-b border-gray-200 pb-4 mb-4">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Beneficiary Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-600">Full Name</p>
+                    <p class="font-semibold text-gray-800">{{ notification.beneficiary.full_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Beneficiary ID</p>
+                    <p class="font-semibold text-gray-800">{{ notification.beneficiary.beneficiary_id }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Barangay</p>
+                    <p class="font-semibold text-gray-800">{{ notification.beneficiary.barangay }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Status</p>
+                    <p class="font-semibold text-gray-800">{{ notification.beneficiary.get_status_display }}</p>
+                </div>
+                {% if notification.beneficiary.category %}
+                <div>
+                    <p class="text-sm text-gray-600">Category</p>
+                    <p class="font-semibold text-gray-800">{{ notification.beneficiary.get_category_display }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notification Details -->
+        <div class="border-b border-gray-200 pb-4 mb-4">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Notification Details</h3>
+            <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-700 whitespace-pre-line">{{ notification.notification_details }}</p>
+            </div>
+            <div class="mt-3 flex items-center space-x-4 text-sm text-gray-600">
+                <span><i class="fas fa-user mr-1"></i>Requested by: {{ notification.requested_by.get_full_name|default:notification.requested_by.username }}</span>
+                <span><i class="fas fa-clock mr-1"></i>{{ notification.requested_at|date:"M d, Y h:i A" }}</span>
+            </div>
+        </div>
+
+        <!-- Approval Form -->
+        {% if notification.status == 'PENDING' %}
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <div>
+                <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Approval Notes (Optional)</label>
+                <textarea 
+                    id="notes" 
+                    name="notes" 
+                    rows="4" 
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Add any notes or comments about this approval decision..."
+                ></textarea>
+            </div>
+
+            <div class="flex items-center space-x-4 pt-4 border-t border-gray-200">
+                <button 
+                    type="submit" 
+                    name="action" 
+                    value="approve"
+                    class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
+                >
+                    <i class="fas fa-check-circle mr-2"></i>Approve
+                </button>
+                <button 
+                    type="submit" 
+                    name="action" 
+                    value="reject"
+                    class="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
+                >
+                    <i class="fas fa-times-circle mr-2"></i>Reject
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <!-- Already Processed -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <div class="flex items-center space-x-3 mb-3">
+                <span class="px-3 py-1 {% if notification.status == 'APPROVED' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %} rounded-full text-sm font-semibold">
+                    {{ notification.get_status_display }}
+                </span>
+                <span class="text-sm text-gray-600">
+                    Processed by: {{ notification.approved_by.get_full_name|default:notification.approved_by.username }}
+                </span>
+                <span class="text-sm text-gray-600">
+                    on {{ notification.approved_at|date:"M d, Y h:i A" }}
+                </span>
+            </div>
+            {% if notification.approval_notes %}
+            <div class="mt-3">
+                <p class="text-sm font-medium text-gray-700 mb-1">Approval Notes:</p>
+                <p class="text-sm text-gray-600 whitespace-pre-line">{{ notification.approval_notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Beneficiaries - WGP-HOME{% endblock %}
+{% block page_title %}Manage Beneficiaries{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Manage Beneficiaries</h2>
+                <p class="text-sm text-gray-600 mt-1">View and manage all qualified beneficiaries</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+                <a href="{% url 'beneficiaries:list' %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-users mr-2"></i>View All Beneficiaries
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="get" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div>
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input 
+                        type="text" 
+                        id="search" 
+                        name="search" 
+                        value="{{ search_query }}"
+                        placeholder="Name, ID, or barangay..."
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select 
+                        id="status" 
+                        name="status"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="">All Status</option>
+                        <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Active</option>
+                        <option value="FROZEN" {% if status_filter == 'FROZEN' %}selected{% endif %}>Frozen</option>
+                        <option value="INACTIVE" {% if status_filter == 'INACTIVE' %}selected{% endif %}>Inactive</option>
+                        <option value="EXEMPTED" {% if status_filter == 'EXEMPTED' %}selected{% endif %}>Exempted</option>
+                    </select>
+                </div>
+
+                <!-- Category Filter -->
+                <div>
+                    <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                    <select 
+                        id="category" 
+                        name="category"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="">All Categories</option>
+                        {% for category_value, category_label in categories %}
+                        <option value="{{ category_value }}" {% if category_filter == category_value %}selected{% endif %}>
+                            {{ category_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-end">
+                    <button type="submit" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            {% if search_query or status_filter or category_filter %}
+            <div>
+                <a href="{% url 'accounts:manage_beneficiaries' %}" class="inline-block px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-times mr-2"></i>Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Beneficiaries Table -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        {% if beneficiaries %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Beneficiary</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tags</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Registered</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for beneficiary in beneficiaries %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">{{ beneficiary.full_name }}</div>
+                                    <div class="text-xs text-gray-500">
+                                        {% if beneficiary.date_of_birth %}
+                                        Age: {{ beneficiary.age|default:"—" }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900 font-mono">{{ beneficiary.beneficiary_id }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900">{{ beneficiary.barangay }}</div>
+                            <div class="text-xs text-gray-500">{{ beneficiary.city_municipality }}, {{ beneficiary.province }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if beneficiary.category and beneficiary.category != 'NONE' %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">
+                                {{ beneficiary.get_category_display }}
+                            </span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">
+                                None
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if beneficiary.status == 'ACTIVE' %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>
+                            {% elif beneficiary.status == 'FROZEN' %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Frozen</span>
+                            {% elif beneficiary.status == 'INACTIVE' %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">Inactive</span>
+                            {% elif beneficiary.status == 'EXEMPTED' %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">Exempted</span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">{{ beneficiary.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex flex-wrap gap-1">
+                                {% if beneficiary.is_pwd %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-blue-100 text-blue-800">PWD</span>
+                                {% endif %}
+                                {% if beneficiary.is_senior_citizen %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-green-100 text-green-800">Senior</span>
+                                {% endif %}
+                                {% if beneficiary.is_solo_parent %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-purple-100 text-purple-800">Solo Parent</span>
+                                {% endif %}
+                                {% if beneficiary.is_4ps %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-yellow-100 text-yellow-800">4Ps</span>
+                                {% endif %}
+                                {% if beneficiary.dole_qualified %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-indigo-100 text-indigo-800">DOLE</span>
+                                {% endif %}
+                                {% if beneficiary.tesda_qualified %}
+                                <span class="px-2 py-1 text-xs font-medium rounded bg-teal-100 text-teal-800">TESDA</span>
+                                {% endif %}
+                                {% if not beneficiary.is_pwd and not beneficiary.is_senior_citizen and not beneficiary.is_solo_parent and not beneficiary.is_4ps and not beneficiary.dole_qualified and not beneficiary.tesda_qualified %}
+                                <span class="text-xs text-gray-400">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ beneficiary.date_registered|date:"M d, Y" }}</div>
+                            <div class="text-xs text-gray-500">{{ beneficiary.date_registered|date:"h:i A" }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex items-center space-x-2">
+                                <a href="{% url 'beneficiaries:detail' beneficiary.id %}" class="text-blue-600 hover:text-blue-900" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'accounts:edit_beneficiary' beneficiary.id %}" class="text-green-600 hover:text-green-900" title="Edit Beneficiary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if beneficiaries.has_other_pages %}
+        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Showing page {{ beneficiaries.number }} of {{ beneficiaries.paginator.num_pages }}
+                    (Total: {{ beneficiaries.paginator.count }} beneficiaries)
+                </div>
+                <div class="flex space-x-2">
+                    {% if beneficiaries.has_previous %}
+                    <a href="?page={{ beneficiaries.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Previous
+                    </a>
+                    {% endif %}
+                    
+                    {% if beneficiaries.has_next %}
+                    <a href="?page={{ beneficiaries.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" 
+                       class="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Next
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty State -->
+        <div class="p-12 text-center">
+            <i class="fas fa-users text-gray-400 text-5xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">No Beneficiaries Found</h3>
+            <p class="text-sm text-gray-600 mb-4">
+                {% if search_query or status_filter or category_filter %}
+                Try adjusting your search or filter criteria.
+                {% else %}
+                No beneficiaries found in the system.
+                {% endif %}
+            </p>
+            <a href="{% url 'beneficiaries:list' %}" class="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                <i class="fas fa-users mr-2"></i>View All Beneficiaries
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Information Box -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-4">
+        <div class="flex items-start">
+            <i class="fas fa-info-circle text-blue-600 text-xl mr-3 mt-1"></i>
+            <div>
+                <h4 class="font-semibold text-blue-900 mb-1">About Beneficiary Management</h4>
+                <ul class="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                    <li>Use the search box to find beneficiaries by name, ID, or barangay.</li>
+                    <li>Filter by status to see Active, Frozen, Inactive, or Exempted beneficiaries.</li>
+                    <li>Filter by category to see beneficiaries with specific classifications.</li>
+                    <li>Click the view icon to see detailed beneficiary information.</li>
+                    <li>Tags show special classifications: PWD, Senior Citizen, Solo Parent, 4Ps, DOLE, TESDA.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block title %}Validate Exemption Request - WGP-HOME{% endblock %}
+{% block page_title %}Validate Exemption Request{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Validate Exemption Request</h2>
+                <p class="text-sm text-gray-600 mt-1">Review and validate exemption request</p>
+            </div>
+            <a href="{% url 'social_welfare:list_exemptions' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Exemptions
+            </a>
+        </div>
+    </div>
+
+    <!-- Exemption Request Details (Read-only) -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-gray-800">Exemption Request Details</h3>
+            <span class="px-3 py-1 rounded-full text-sm font-semibold
+                {% if exemption.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                {% elif exemption.status == 'APPROVED' %}bg-green-100 text-green-800
+                {% elif exemption.status == 'REJECTED' %}bg-red-100 text-red-800{% endif %}">
+                {{ exemption.get_status_display }}
+            </span>
+        </div>
+
+        <!-- Beneficiary Information -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 pb-6 border-b border-gray-200">
+            <div>
+                <h4 class="text-sm font-semibold text-gray-700 mb-3">Beneficiary Information</h4>
+                <div class="space-y-2">
+                    <div>
+                        <span class="text-xs text-gray-500">Name:</span>
+                        <p class="text-sm font-medium text-gray-900">{{ exemption.beneficiary.full_name }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-500">Beneficiary ID:</span>
+                        <p class="text-sm font-mono text-gray-900">{{ exemption.beneficiary.beneficiary_id }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-500">Barangay:</span>
+                        <p class="text-sm text-gray-900">{{ exemption.beneficiary.barangay }}, {{ exemption.beneficiary.city_municipality }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-gray-500">Status:</span>
+                        <span class="px-2 py-1 text-xs font-medium rounded-full
+                            {% if exemption.beneficiary.status == 'ACTIVE' %}bg-green-100 text-green-800
+                            {% elif exemption.beneficiary.status == 'FROZEN' %}bg-red-100 text-red-800
+                            {% elif exemption.beneficiary.status == 'INACTIVE' %}bg-gray-100 text-gray-800
+                            {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                            {{ exemption.beneficiary.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-sm font-semibold text-gray-700 mb-3">Request Information</h4>
+                <div class="space-y-2">
+                    <div>
+                        <span class="text-xs text-gray-500">Requested At:</span>
+                        <p class="text-sm text-gray-900">{{ exemption.requested_at|date:"M d, Y h:i A" }}</p>
+                    </div>
+                    {% if exemption.validated_at %}
+                    <div>
+                        <span class="text-xs text-gray-500">Validated At:</span>
+                        <p class="text-sm text-gray-900">{{ exemption.validated_at|date:"M d, Y h:i A" }}</p>
+                    </div>
+                    {% if exemption.validated_by %}
+                    <div>
+                        <span class="text-xs text-gray-500">Validated By:</span>
+                        <p class="text-sm text-gray-900">{{ exemption.validated_by.get_full_name|default:exemption.validated_by.username }}</p>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Reason -->
+        <div class="mb-6 pb-6 border-b border-gray-200">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">Request Reason</h4>
+            <div class="bg-gray-50 rounded-lg p-4">
+                <p class="text-gray-700 whitespace-pre-line">{{ exemption.request_reason }}</p>
+            </div>
+        </div>
+
+        <!-- Comments Summary (if any exist) -->
+        {% if exemption.medical_certificate_comment or exemption.endorse_letter_comment or exemption.approval_letter_comment %}
+        <div class="mb-6 pb-6 border-b border-gray-200">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                <i class="fas fa-comments text-yellow-600 mr-2"></i>Document Comments Summary
+            </h4>
+            <div class="space-y-3">
+                {% if exemption.medical_certificate_comment %}
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3">
+                    <p class="text-xs font-semibold text-yellow-800 mb-1">
+                        <i class="fas fa-file-medical mr-1"></i>Medical Certificate Comment:
+                    </p>
+                    <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.medical_certificate_comment }}</p>
+                </div>
+                {% endif %}
+                
+                {% if exemption.endorse_letter_comment %}
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3">
+                    <p class="text-xs font-semibold text-yellow-800 mb-1">
+                        <i class="fas fa-file-signature mr-1"></i>Endorsement Letter Comment:
+                    </p>
+                    <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.endorse_letter_comment }}</p>
+                </div>
+                {% endif %}
+                
+                {% if exemption.approval_letter_comment %}
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3">
+                    <p class="text-xs font-semibold text-yellow-800 mb-1">
+                        <i class="fas fa-file-check mr-1"></i>Approval Letter Comment:
+                    </p>
+                    <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.approval_letter_comment }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Supporting Documents -->
+        <div class="mb-6 pb-6 border-b border-gray-200">
+            <h4 class="text-sm font-semibold text-gray-700 mb-4">Supporting Documents</h4>
+            <div class="space-y-4">
+                <!-- Medical Certificate -->
+                <div class="border rounded-lg p-4 {% if exemption.medical_certificate %}bg-blue-50 border-blue-200{% else %}bg-gray-50 border-gray-200{% endif %}">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-medical {% if exemption.medical_certificate %}text-blue-600{% else %}text-gray-400{% endif %} text-xl mr-3"></i>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Medical Certificate</p>
+                                {% if exemption.medical_certificate %}
+                                <p class="text-xs text-gray-500 mt-1">{{ exemption.medical_certificate.name|slice:"50:" }}</p>
+                                {% else %}
+                                <p class="text-xs text-red-500 mt-1">Not provided</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if exemption.medical_certificate %}
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ exemption.medical_certificate.url }}" target="_blank" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-eye mr-1"></i>View
+                            </a>
+                            <a href="{{ exemption.medical_certificate.url }}" download class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if exemption.medical_certificate_comment %}
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3 mb-2">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-xs font-semibold text-yellow-800 mb-1 flex items-center">
+                                    <i class="fas fa-comment-dots mr-1"></i>Previous Comment:
+                                </p>
+                                <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.medical_certificate_comment }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <label for="{{ form.medical_certificate_comment.id_for_label }}" class="block text-xs font-medium text-gray-700 mb-1">
+                            <i class="fas fa-comment mr-1"></i>Add Comment (if document is wrong or incomplete)
+                        </label>
+                        {{ form.medical_certificate_comment }}
+                        {% if form.medical_certificate_comment.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.medical_certificate_comment.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Endorsement Letter -->
+                <div class="border rounded-lg p-4 {% if exemption.endorse_letter %}bg-green-50 border-green-200{% else %}bg-gray-50 border-gray-200{% endif %}">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-signature {% if exemption.endorse_letter %}text-green-600{% else %}text-gray-400{% endif %} text-xl mr-3"></i>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Endorsement Letter</p>
+                                {% if exemption.endorse_letter %}
+                                <p class="text-xs text-gray-500 mt-1">{{ exemption.endorse_letter.name|slice:"50:" }}</p>
+                                {% else %}
+                                <p class="text-xs text-red-500 mt-1">Not provided</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if exemption.endorse_letter %}
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ exemption.endorse_letter.url }}" target="_blank" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-eye mr-1"></i>View
+                            </a>
+                            <a href="{{ exemption.endorse_letter.url }}" download class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if exemption.endorse_letter_comment %}
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3 mb-2">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-xs font-semibold text-yellow-800 mb-1 flex items-center">
+                                    <i class="fas fa-comment-dots mr-1"></i>Previous Comment:
+                                </p>
+                                <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.endorse_letter_comment }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <label for="{{ form.endorse_letter_comment.id_for_label }}" class="block text-xs font-medium text-gray-700 mb-1">
+                            <i class="fas fa-comment mr-1"></i>Add Comment (if document is wrong or incomplete)
+                        </label>
+                        {{ form.endorse_letter_comment }}
+                        {% if form.endorse_letter_comment.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.endorse_letter_comment.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Approval Letter -->
+                <div class="border rounded-lg p-4 {% if exemption.approval_letter %}bg-purple-50 border-purple-200{% else %}bg-gray-50 border-gray-200{% endif %}">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-check {% if exemption.approval_letter %}text-purple-600{% else %}text-gray-400{% endif %} text-xl mr-3"></i>
+                            <div>
+                                <p class="text-sm font-medium text-gray-900">Approval Letter</p>
+                                {% if exemption.approval_letter %}
+                                <p class="text-xs text-gray-500 mt-1">{{ exemption.approval_letter.name|slice:"50:" }}</p>
+                                {% else %}
+                                <p class="text-xs text-red-500 mt-1">Not provided</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if exemption.approval_letter %}
+                        <div class="flex items-center space-x-2">
+                            <a href="{{ exemption.approval_letter.url }}" target="_blank" class="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-eye mr-1"></i>View
+                            </a>
+                            <a href="{{ exemption.approval_letter.url }}" download class="px-3 py-1 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm font-medium transition-colors">
+                                <i class="fas fa-download mr-1"></i>Download
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if exemption.approval_letter_comment %}
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded p-3 mb-2">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <p class="text-xs font-semibold text-yellow-800 mb-1 flex items-center">
+                                    <i class="fas fa-comment-dots mr-1"></i>Previous Comment:
+                                </p>
+                                <p class="text-sm text-yellow-900 whitespace-pre-line">{{ exemption.approval_letter_comment }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <label for="{{ form.approval_letter_comment.id_for_label }}" class="block text-xs font-medium text-gray-700 mb-1">
+                            <i class="fas fa-comment mr-1"></i>Add Comment (if document is wrong or incomplete)
+                        </label>
+                        {{ form.approval_letter_comment }}
+                        {% if form.approval_letter_comment.errors %}
+                        <p class="mt-1 text-xs text-red-600">{{ form.approval_letter_comment.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Additional Notes (if exists) -->
+                {% if exemption.supporting_documents %}
+                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                    <p class="text-xs font-semibold text-gray-700 mb-2">Additional Notes:</p>
+                    <p class="text-gray-700 whitespace-pre-line text-sm">{{ exemption.supporting_documents }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Previous Validation (if exists) -->
+        {% if exemption.validation_notes or exemption.validation_outcome %}
+        <div class="mb-6 pb-6 border-b border-gray-200">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">Previous Validation</h4>
+            {% if exemption.validation_notes %}
+            <div class="mb-3">
+                <span class="text-xs text-gray-500">Validation Notes:</span>
+                <div class="bg-yellow-50 rounded-lg p-3 mt-1">
+                    <p class="text-sm text-gray-700 whitespace-pre-line">{{ exemption.validation_notes }}</p>
+                </div>
+            </div>
+            {% endif %}
+            {% if exemption.validation_outcome %}
+            <div>
+                <span class="text-xs text-gray-500">Validation Outcome:</span>
+                <div class="bg-green-50 rounded-lg p-3 mt-1">
+                    <p class="text-sm text-gray-700 whitespace-pre-line">{{ exemption.validation_outcome }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Validation Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-6">
+            <i class="fas fa-check-circle mr-2 text-green-600"></i>Validation Decision
+        </h3>
+        
+        <form method="post" class="space-y-6" id="validationForm">
+            {% csrf_token %}
+            
+            <!-- Status Selection -->
+            <div>
+                <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tasks mr-1"></i>{{ form.status.label }} <span class="text-red-500">*</span>
+                </label>
+                {{ form.status }}
+                {% if form.status.errors %}
+                <p class="mt-1 text-sm text-red-600 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-1"></i>{{ form.status.errors.0 }}
+                </p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500">Select the validation status for this exemption request</p>
+            </div>
+
+            <!-- Validation Notes -->
+            <div>
+                <label for="{{ form.validation_notes.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-sticky-note mr-1"></i>{{ form.validation_notes.label }}
+                </label>
+                {{ form.validation_notes }}
+                {% if form.validation_notes.errors %}
+                <p class="mt-1 text-sm text-red-600 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-1"></i>{{ form.validation_notes.errors.0 }}
+                </p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500">Add any notes or comments about the validation process</p>
+            </div>
+
+            <!-- Validation Outcome -->
+            <div>
+                <label for="{{ form.validation_outcome.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-clipboard-check mr-1"></i>{{ form.validation_outcome.label }}
+                </label>
+                {{ form.validation_outcome }}
+                {% if form.validation_outcome.errors %}
+                <p class="mt-1 text-sm text-red-600 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-1"></i>{{ form.validation_outcome.errors.0 }}
+                </p>
+                {% endif %}
+                <p class="mt-1 text-xs text-gray-500">Describe the outcome or result of the validation</p>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+                <div>
+                    <p class="text-xs text-gray-500">
+                        <span class="text-red-500">*</span> Required fields
+                    </p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'social_welfare:list_exemptions' %}" class="px-6 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg">
+                        <i class="fas fa-check-circle mr-2"></i>Submit Validation
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Information Box -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+            </div>
+            <div class="ml-3">
+                <h4 class="text-sm font-semibold text-blue-900 mb-2">Document Validation Guidelines</h4>
+                <ul class="text-sm text-blue-800 space-y-1">
+                    <li>• <strong>View/Download:</strong> Click "View" to open documents in a new tab or "Download" to save them</li>
+                    <li>• <strong>Document Comments:</strong> Add comments for each document if it's wrong, incomplete, or needs compliance</li>
+                    <li>• <strong>Missing Documents:</strong> Documents marked as "Not provided" should have comments requesting them</li>
+                    <li>• <strong>Status:</strong> Set overall status (Pending/Approved/Rejected) based on document review</li>
+                    <li>• <strong>Validation Notes:</strong> Add general notes about the overall validation process</li>
+                    <li>• Comments help requesters understand what needs to be corrected or provided</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('validationForm');
+    const statusSelect = document.getElementById('{{ form.status.id_for_label }}');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    // Update button color based on status selection
+    statusSelect.addEventListener('change', function() {
+        const status = this.value;
+        if (status === 'APPROVED') {
+            submitBtn.className = 'px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg';
+            submitBtn.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Approve Request';
+        } else if (status === 'REJECTED') {
+            submitBtn.className = 'px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg';
+            submitBtn.innerHTML = '<i class="fas fa-times-circle mr-2"></i>Reject Request';
+        } else {
+            submitBtn.className = 'px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors shadow-md hover:shadow-lg';
+            submitBtn.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Submit Validation';
+        }
+    });
+    
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        const status = statusSelect.value;
+        
+        if (!status) {
+            e.preventDefault();
+            alert('Please select a validation status');
+            statusSelect.focus();
+            return false;
+        }
+        
+        // Confirm before rejecting
+        if (status === 'REJECTED') {
+            if (!confirm('Are you sure you want to reject this exemption request?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+        
+        // Show loading state
+        submitBtn.disabled = true;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+        
+        // Re-enable if form validation fails (will be handled by browser)
+        setTimeout(function() {
+            if (!form.checkValidity()) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }, 100);
+    });
+    
+    // Trigger initial button state
+    if (statusSelect.value) {
+        statusSelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+
+<style>
+/* Improve select dropdown styling */
+select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+}
+
+/* Textarea styling */
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Focus states */
+select:focus,
+textarea:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #3b82f6;
+    border-color: #3b82f6;
+}
+</style>
+{% endblock %}
+

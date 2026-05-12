@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Compliance Report - WGP-HOME{% endblock %}
+{% block page_title %}Generate Compliance Report{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-calendar-alt mr-2"></i>Start Date *
+                    </label>
+                    <input 
+                        type="date" 
+                        name="start_date" 
+                        id="start_date"
+                        value="{{ default_start_date|date:'Y-m-d' }}"
+                        required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+                
+                <div>
+                    <label for="end_date" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-calendar-alt mr-2"></i>End Date *
+                    </label>
+                    <input 
+                        type="date" 
+                        name="end_date" 
+                        id="end_date"
+                        value="{{ default_end_date|date:'Y-m-d' }}"
+                        required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label for="report_type" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-file-alt mr-2"></i>Report Type
+                    </label>
+                    <select 
+                        name="report_type" 
+                        id="report_type"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="summary" selected>Summary Report</option>
+                        <option value="detailed">Detailed Report</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex justify-end space-x-4 pt-4 border-t">
+                <a href="{% url 'compliance:dashboard' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors">
+                    <i class="fas fa-file-download mr-2"></i>Generate Report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

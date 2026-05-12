@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Approve Notifications - WGP-HOME{% endblock %}
+{% block page_title %}Approve Notifications{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Pending Approvals</h2>
+                <p class="text-sm text-gray-600 mt-1">Review and approve notifications from SWO and Compliance Officers</p>
+            </div>
+            <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="bg-white rounded-lg shadow-md p-4">
+        <div class="flex space-x-4 border-b border-gray-200">
+            <a href="?type=swo" class="px-4 py-2 {% if request.GET.type == 'swo' or not request.GET.type %}border-b-2 border-yellow-500 text-yellow-600 font-semibold{% else %}text-gray-600 hover:text-gray-800{% endif %}">
+                <i class="fas fa-hands-helping mr-2"></i>SWO Approvals
+                <span class="ml-2 px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">{{ swo_notifications|length }}</span>
+            </a>
+            <a href="?type=compliance" class="px-4 py-2 {% if request.GET.type == 'compliance' %}border-b-2 border-red-500 text-red-600 font-semibold{% else %}text-gray-600 hover:text-gray-800{% endif %}">
+                <i class="fas fa-check-circle mr-2"></i>Compliance Approvals
+                <span class="ml-2 px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">{{ compliance_notifications|length }}</span>
+            </a>
+            <a href="?type=all" class="px-4 py-2 {% if request.GET.type == 'all' %}border-b-2 border-blue-500 text-blue-600 font-semibold{% else %}text-gray-600 hover:text-gray-800{% endif %}">
+                <i class="fas fa-list mr-2"></i>All Approvals
+                <span class="ml-2 px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">{{ swo_notifications|length|add:compliance_notifications|length }}</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- SWO Notifications -->
+    {% if request.GET.type == 'swo' or not request.GET.type or request.GET.type == 'all' %}
+    {% if swo_notifications %}
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+            <i class="fas fa-hands-helping text-yellow-600 mr-2"></i>
+            SWO Notifications ({{ swo_notifications|length }})
+        </h3>
+        <div class="space-y-4">
+            {% for notification in swo_notifications %}
+            <div class="border-l-4 border-yellow-500 bg-yellow-50 rounded-lg p-4 hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h4 class="font-semibold text-gray-800">{{ notification.beneficiary.full_name }}</h4>
+                            <span class="px-2 py-1 bg-yellow-200 text-yellow-800 rounded text-xs font-medium">{{ notification.get_status_display }}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">
+                            <strong>Beneficiary ID:</strong> {{ notification.beneficiary.beneficiary_id }}
+                        </p>
+                        <p class="text-sm text-gray-600 mb-2">
+                            <strong>Barangay:</strong> {{ notification.beneficiary.barangay }}
+                        </p>
+                        <div class="bg-white rounded p-3 mb-3">
+                            <p class="text-sm text-gray-700 whitespace-pre-line">{{ notification.notification_details }}</p>
+                        </div>
+                        <div class="flex items-center space-x-4 text-xs text-gray-500">
+                            <span><i class="fas fa-user mr-1"></i>Requested by: {{ notification.requested_by.get_full_name|default:notification.requested_by.username }}</span>
+                            <span><i class="fas fa-clock mr-1"></i>{{ notification.requested_at|date:"M d, Y h:i A" }}</span>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex flex-col space-y-2">
+                        <a href="{% url 'accounts:process_approval' notification.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-eye mr-1"></i>Review
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    {% if request.GET.type == 'swo' or not request.GET.type %}
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">No Pending SWO Approvals</h3>
+        <p class="text-sm text-gray-600">All SWO notifications have been processed.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+
+    <!-- Compliance Notifications -->
+    {% if request.GET.type == 'compliance' or request.GET.type == 'all' %}
+    {% if compliance_notifications %}
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+            <i class="fas fa-check-circle text-red-600 mr-2"></i>
+            Compliance Notifications ({{ compliance_notifications|length }})
+        </h3>
+        <div class="space-y-4">
+            {% for notification in compliance_notifications %}
+            <div class="border-l-4 border-red-500 bg-red-50 rounded-lg p-4 hover:shadow-md transition-shadow">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <h4 class="font-semibold text-gray-800">{{ notification.beneficiary.full_name }}</h4>
+                            <span class="px-2 py-1 bg-red-200 text-red-800 rounded text-xs font-medium">{{ notification.get_status_display }}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">
+                            <strong>Beneficiary ID:</strong> {{ notification.beneficiary.beneficiary_id }}
+                        </p>
+                        <p class="text-sm text-gray-600 mb-2">
+                            <strong>Barangay:</strong> {{ notification.beneficiary.barangay }}
+                        </p>
+                        <div class="bg-white rounded p-3 mb-3">
+                            <p class="text-sm text-gray-700 whitespace-pre-line">{{ notification.notification_details }}</p>
+                        </div>
+                        <div class="flex items-center space-x-4 text-xs text-gray-500">
+                            <span><i class="fas fa-user mr-1"></i>Requested by: {{ notification.requested_by.get_full_name|default:notification.requested_by.username }}</span>
+                            <span><i class="fas fa-clock mr-1"></i>{{ notification.requested_at|date:"M d, Y h:i A" }}</span>
+                        </div>
+                    </div>
+                    <div class="ml-4 flex flex-col space-y-2">
+                        <a href="{% url 'accounts:process_approval' notification.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-eye mr-1"></i>Review
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    {% if request.GET.type == 'compliance' %}
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">No Pending Compliance Approvals</h3>
+        <p class="text-sm text-gray-600">All compliance notifications have been processed.</p>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+
+    <!-- Empty State (when no filters and no notifications) -->
+    {% if not swo_notifications and not compliance_notifications and not request.GET.type %}
+    <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <i class="fas fa-check-circle text-green-500 text-5xl mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">No Pending Approvals</h3>
+        <p class="text-sm text-gray-600">All notifications have been processed.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

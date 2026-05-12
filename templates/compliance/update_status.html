@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Update Beneficiary Status - WGP-HOME{% endblock %}
+{% block page_title %}Update Beneficiary Status{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 gap-6">
+                <div>
+                    <label for="{{ form.beneficiary.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-user mr-2"></i>Beneficiary *
+                    </label>
+                    {{ form.beneficiary }}
+                    {% if form.beneficiary.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.beneficiary.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.new_status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-sync-alt mr-2"></i>New Status *
+                    </label>
+                    {{ form.new_status }}
+                    {% if form.new_status.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.new_status.errors.0 }}</p>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Select new status for the beneficiary. Use "ACTIVE" to unfreeze a frozen beneficiary.</p>
+                </div>
+                
+                <div>
+                    <label for="{{ form.notes.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-comment-alt mr-2"></i>Notes / Reason
+                    </label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.notes.errors.0 }}</p>
+                    {% endif %}
+                    <p class="mt-1 text-sm text-gray-500">Provide a reason for the status change (required when freezing).</p>
+                </div>
+            </div>
+            
+            {% if form.non_field_errors %}
+                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div class="flex justify-end space-x-4 pt-4 border-t">
+                <a href="{% url 'compliance:dashboard' %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors">
+                    <i class="fas fa-save mr-2"></i>Update Status
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

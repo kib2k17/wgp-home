@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Retailer - {{ retailer.retailer_name }} - WGP-HOME{% endblock %}
+{% block page_title %}Edit Retailer{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">Edit Retailer</h2>
+            <p class="text-gray-600 mt-1">{{ retailer.retailer_name }}</p>
+        </div>
+        <div>
+            <a href="{% url 'retail:view_retailer' retailer.id %}" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Cancel
+            </a>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Basic Information -->
+                <div class="md:col-span-2">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Basic Information</h3>
+                </div>
+                
+                <div>
+                    <label for="{{ form.retailer_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.retailer_name.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.retailer_name }}
+                    {% if form.retailer_name.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.retailer_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.owner_name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.owner_name.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.owner_name }}
+                    {% if form.owner_name.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.owner_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.phone_number.label }}
+                    </label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.phone_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.email.label }}
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.is_active.id_for_label }}" class="flex items-center space-x-2 cursor-pointer">
+                        {{ form.is_active }}
+                        <span class="text-sm font-medium text-gray-700">{{ form.is_active.label }}</span>
+                    </label>
+                    {% if form.is_active.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.is_active.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Address Information -->
+                <div class="md:col-span-2 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Address Information</h3>
+                </div>
+                
+                <div>
+                    <label for="{{ form.house_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.house_number.label }}
+                    </label>
+                    {{ form.house_number }}
+                    {% if form.house_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.house_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.street.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.street.label }}
+                    </label>
+                    {{ form.street }}
+                    {% if form.street.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.street.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.barangay.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.barangay.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.barangay }}
+                    {% if form.barangay.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.barangay.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.city_municipality.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.city_municipality.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.city_municipality }}
+                    {% if form.city_municipality.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.city_municipality.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.province.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.province.label }}
+                        <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.province }}
+                    {% if form.province.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.province.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.region.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.region.label }}
+                    </label>
+                    {{ form.region }}
+                    {% if form.region.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.region.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Business Information -->
+                <div class="md:col-span-2 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Business Information</h3>
+                </div>
+                
+                <div>
+                    <label for="{{ form.business_permit_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.business_permit_number.label }}
+                    </label>
+                    {{ form.business_permit_number }}
+                    {% if form.business_permit_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.business_permit_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label for="{{ form.tin_number.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        {{ form.tin_number.label }}
+                    </label>
+                    {{ form.tin_number }}
+                    {% if form.tin_number.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.tin_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-end space-x-3 pt-6 border-t">
+                <a href="{% url 'retail:view_retailer' retailer.id %}" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors">
+                    <i class="fas fa-save mr-2"></i>Update Retailer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

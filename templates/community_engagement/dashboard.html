@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Community Engagement Dashboard - WGP-HOME{% endblock %}
+{% block page_title %}Community Engagement Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="bg-blue-50 border border-blue-100 text-blue-900 rounded-lg p-6">
+        <h3 class="text-lg font-semibold">Statistics Moved</h3>
+        <p class="text-sm mt-1">All Community Engagement statistics now live on the main Dashboard. Use the quick links below for CEC actions.</p>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-bolt mr-2 text-yellow-500"></i>Quick Actions
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="{% url 'community_engagement:tag_compliance' %}" class="flex items-center space-x-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+                <i class="fas fa-tag text-blue-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Tag Compliance</span>
+            </a>
+            
+            <a href="{% url 'community_engagement:update_status_qualifications' %}" class="flex items-center space-x-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                <i class="fas fa-user-edit text-green-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Update Status</span>
+            </a>
+            
+            <a href="{% url 'community_engagement:add_household_member' %}" class="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+                <i class="fas fa-user-plus text-purple-600 text-xl"></i>
+                <span class="font-medium text-gray-700">Add Household Member</span>
+            </a>
+            
+            <a href="{% url 'community_engagement:list_compliance' %}" class="flex items-center space-x-3 p-4 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
+                <i class="fas fa-list text-indigo-600 text-xl"></i>
+                <span class="font-medium text-gray-700">View All Tags</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Recent Compliance Tags -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-history mr-2 text-blue-600"></i>Recent Compliance Tags
+        </h3>
+        {% if recent_compliance %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Beneficiary</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Activity</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tag</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for tag in recent_compliance %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ tag.activity_date }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ tag.beneficiary.full_name }}</div>
+                                <div class="text-sm text-gray-500">{{ tag.beneficiary.beneficiary_id }}</div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-900">{{ tag.activity_name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ tag.get_activity_type_display }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if tag.compliance_tag == 'PRESENT' %}
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Present</span>
+                                {% else %}
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Absent</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{% url 'community_engagement:tag_compliance_edit' tag.id %}" class="text-blue-600 hover:text-blue-900">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No compliance tags found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

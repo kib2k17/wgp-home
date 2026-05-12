@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Untagged/Mistagged Beneficiaries - WGP-HOME{% endblock %}
+{% block page_title %}Untagged/Mistagged Beneficiaries{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Untagged/Mistagged Beneficiaries</h2>
+                <p class="text-sm text-gray-600 mt-1">Manage beneficiaries that need proper categorization</p>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="{% url 'accounts:admin_dashboard' %}" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+                <a href="{% url 'accounts:tag_beneficiaries' %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
+                    <i class="fas fa-tags mr-2"></i>Tag Beneficiaries
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Untagged Card -->
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Untagged Beneficiaries</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ untagged_count|default:0 }}</p>
+                    <p class="text-xs text-gray-500 mt-1">No category assigned</p>
+                </div>
+                <div class="bg-yellow-100 rounded-full p-3">
+                    <i class="fas fa-question-circle text-yellow-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mistagged Card -->
+        <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Mistagged Beneficiaries</p>
+                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ mistagged_count|default:0 }}</p>
+                    <p class="text-xs text-gray-500 mt-1">Has flags but category is NONE</p>
+                </div>
+                <div class="bg-orange-100 rounded-full p-3">
+                    <i class="fas fa-exclamation-triangle text-orange-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <!-- Tab Navigation -->
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px">
+                <button onclick="showTab('untagged')" id="tab-untagged" class="tab-button active px-6 py-4 text-sm font-medium text-blue-600 border-b-2 border-blue-600">
+                    <i class="fas fa-question-circle mr-2"></i>Untagged ({{ untagged_count|default:0 }})
+                </button>
+                <button onclick="showTab('mistagged')" id="tab-mistagged" class="tab-button px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300 border-b-2 border-transparent">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Mistagged ({{ mistagged_count|default:0 }})
+                </button>
+            </nav>
+        </div>
+
+        <!-- Untagged Tab Content -->
+        <div id="content-untagged" class="tab-content">
+            {% if untagged %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Beneficiary ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barangay</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for beneficiary in untagged %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-mono text-gray-900">{{ beneficiary.beneficiary_id }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">{{ beneficiary.full_name }}</div>
+                                {% if beneficiary.date_of_birth %}
+                                <div class="text-xs text-gray-500">Age: {{ beneficiary.age|default:"—" }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ beneficiary.barangay }}</div>
+                                <div class="text-xs text-gray-500">{{ beneficiary.city_municipality }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-medium rounded-full
+                                    {% if beneficiary.status == 'ACTIVE' %}bg-green-100 text-green-800
+                                    {% elif beneficiary.status == 'FROZEN' %}bg-red-100 text-red-800
+                                    {% elif beneficiary.status == 'INACTIVE' %}bg-gray-100 text-gray-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ beneficiary.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">
+                                    {{ beneficiary.get_category_display|default:"None" }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{% url 'beneficiaries:detail' beneficiary.id %}" class="text-blue-600 hover:text-blue-900 mr-3" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'accounts:edit_beneficiary' beneficiary.id %}" class="text-green-600 hover:text-green-900 mr-3" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'accounts:tag_beneficiaries' %}?search={{ beneficiary.beneficiary_id }}" class="text-purple-600 hover:text-purple-900" title="Tag">
+                                    <i class="fas fa-tags"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if untagged_count > 50 %}
+            <div class="bg-yellow-50 border-t border-yellow-200 px-6 py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle text-yellow-600 mr-2"></i>
+                    <p class="text-sm text-yellow-800">
+                        Showing first 50 of {{ untagged_count }} untagged beneficiaries. Use filters or search to find specific beneficiaries.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="p-12 text-center">
+                <i class="fas fa-check-circle text-green-400 text-5xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">No Untagged Beneficiaries</h3>
+                <p class="text-sm text-gray-600">All beneficiaries have been properly categorized.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Mistagged Tab Content -->
+        <div id="content-mistagged" class="tab-content hidden">
+            {% if mistagged %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Beneficiary ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Barangay</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Flags</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for beneficiary in mistagged %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-mono text-gray-900">{{ beneficiary.beneficiary_id }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">{{ beneficiary.full_name }}</div>
+                                {% if beneficiary.date_of_birth %}
+                                <div class="text-xs text-gray-500">Age: {{ beneficiary.age|default:"—" }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ beneficiary.barangay }}</div>
+                                <div class="text-xs text-gray-500">{{ beneficiary.city_municipality }}</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1">
+                                    {% if beneficiary.is_pwd %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-purple-100 text-purple-800">PWD</span>
+                                    {% endif %}
+                                    {% if beneficiary.is_senior_citizen %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Senior</span>
+                                    {% endif %}
+                                    {% if beneficiary.is_solo_parent %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-800">Solo Parent</span>
+                                    {% endif %}
+                                    {% if beneficiary.is_4ps %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800">4Ps</span>
+                                    {% endif %}
+                                    {% if beneficiary.is_well_off %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">Well-off</span>
+                                    {% endif %}
+                                    {% if beneficiary.is_deceased %}
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Deceased</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-800">
+                                    {{ beneficiary.get_category_display|default:"None" }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{% url 'beneficiaries:detail' beneficiary.id %}" class="text-blue-600 hover:text-blue-900 mr-3" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'accounts:edit_beneficiary' beneficiary.id %}" class="text-green-600 hover:text-green-900 mr-3" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'accounts:tag_beneficiaries' %}?search={{ beneficiary.beneficiary_id }}" class="text-purple-600 hover:text-purple-900" title="Tag">
+                                    <i class="fas fa-tags"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if mistagged_count > 50 %}
+            <div class="bg-orange-50 border-t border-orange-200 px-6 py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle text-orange-600 mr-2"></i>
+                    <p class="text-sm text-orange-800">
+                        Showing first 50 of {{ mistagged_count }} mistagged beneficiaries. Use filters or search to find specific beneficiaries.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="p-12 text-center">
+                <i class="fas fa-check-circle text-green-400 text-5xl mb-4"></i>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">No Mistagged Beneficiaries</h3>
+                <p class="text-sm text-gray-600">All beneficiaries with flags have been properly categorized.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Information Box -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+            </div>
+            <div class="ml-3">
+                <h4 class="text-sm font-semibold text-blue-900 mb-2">About Untagged/Mistagged Beneficiaries</h4>
+                <ul class="text-sm text-blue-800 space-y-1">
+                    <li>• <strong>Untagged:</strong> Beneficiaries with no category assigned (category is NONE or empty)</li>
+                    <li>• <strong>Mistagged:</strong> Beneficiaries that have flags (PWD, Senior Citizen, etc.) but their category is still set to NONE</li>
+                    <li>• These beneficiaries need to be properly categorized to ensure accurate program management</li>
+                    <li>• Use the "Edit" button to update beneficiary information and assign proper categories</li>
+                    <li>• Use the "Tag" button to quickly tag beneficiaries with 4Ps, Well-off, or Deceased status</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+    });
+    
+    // Remove active class from all tabs
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active', 'text-blue-600', 'border-blue-600');
+        button.classList.add('text-gray-500', 'border-transparent');
+    });
+    
+    // Show selected tab content
+    document.getElementById('content-' + tabName).classList.remove('hidden');
+    
+    // Add active class to selected tab
+    const activeTab = document.getElementById('tab-' + tabName);
+    activeTab.classList.add('active', 'text-blue-600', 'border-blue-600');
+    activeTab.classList.remove('text-gray-500', 'border-transparent');
+}
+</script>
+
+<style>
+.tab-button.active {
+    border-bottom-color: #2563eb;
+    color: #2563eb;
+}
+</style>
+{% endblock %}
+
